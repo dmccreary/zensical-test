@@ -63,8 +63,12 @@ same project before doing anything else.
 Before relying on a Zensical build, scan your config for settings and CLI
 flags Zensical doesn't support yet:
 
-**Unsupported `mkdocs.yml` settings** (as of 0.0.61): `remote_branch`,
-`remote_name`, `exclude_docs`, `draft_docs`, `not_in_nav`, `hooks`.
+**Unsupported `mkdocs.yml` settings** (as of 0.1.4): `remote_branch`,
+`remote_name`, `draft_docs`, `not_in_nav`, `hooks`. (`exclude_docs` used to
+be on this list too — it was silently ignored as of 0.0.61 — but is
+**supported as of 0.1.4**, confirmed working in this repo: excluded files no
+longer appear in `site/`, and Zensical now even flags a link into an
+excluded file as broken.)
 
 **Unsupported CLI flags**: `--theme`, `--use-directory-urls`, `--site-dir`,
 `gh-deploy`, `get-deps`.
@@ -90,42 +94,55 @@ theme:
 `mkdocs-material` itself ignores the unknown `variant` key, so it's safe to
 add to a config both builders read.
 
-Keys Zensical doesn't support (`hooks:`, `exclude_docs:`, etc.) can usually
-stay in the file rather than being deleted — Zensical ignores what it
-doesn't recognize instead of erroring, which keeps the config
-dual-compatible. Just know exactly what silently stops working on the
-Zensical side (see Step 6 for the `hooks:` case specifically), and say so
-out loud rather than assuming nothing changed.
+Keys Zensical doesn't support (`hooks:`, etc.) can usually stay in the file
+rather than being deleted — Zensical ignores what it doesn't recognize
+instead of erroring, which keeps the config dual-compatible. Just know
+exactly what silently stops working on the Zensical side (see Step 6 for
+the `hooks:` case specifically), and say so out loud rather than assuming
+nothing changed.
 
-## Step 4 — Watch for the self-referencing `watch:` bug
+## Step 4 — Consider dropping the `watch:` block entirely
 
-If your `mkdocs.yml` has a `watch:` block that includes itself — a common
-MkDocs convention, so `mkdocs serve` reloads when you edit the config —
-you will hit this:
+Some sites carry a `watch:` block like this, on the assumption that
+`mkdocs serve` needs it to pick up changes to `docs/` and to the config
+file itself:
 
 ```yaml
 watch:
   - docs
-  - mkdocs.yml   # <-- this line
+  - mkdocs.yml   # <-- unnecessary on both builders
 ```
 
-**Symptom:** `zensical build` exits 0, prints no warning, and writes zero
-files to `site/`. This reproduces 100% of the time, and only when *both*
-conditions hold: the config file is literally named `mkdocs.yml`, **and**
-its own `watch:` list contains an entry equal to that filename.
+That assumption is wrong on both tools — `docs_dir` and the config file are
+already watched unconditionally, with no `watch:` entry required for
+either:
 
-**Fix:** remove the self-referencing entry.
+- **mkdocs**: `commands/serve.py` calls `server.watch(config.docs_dir)` and
+  `server.watch(config.config_file_path)` directly, before the user's
+  `watch:` list is even applied.
+- **Zensical**: `config.py` filters the config file out of
+  `watched_files` with the comment "Rust already watches the theme
+  directories and the config file" (and watches `docs_dir` as a matter of
+  course, same as mkdocs).
 
-```diff
- watch:
-   - docs
--  - mkdocs.yml
-```
+This repo's own `mkdocs.yml` carries no `watch:` block at all as of this
+writing — confirmed with both `zensical build -s` (page count unchanged,
+25/25) and `mkdocs build --strict` (still clean) after removing it. If your
+site's `watch:` list is *just* `docs` (or just the config file), you can
+likely delete the whole block; keep it only if you're watching something
+genuinely extra, like a shared partials directory outside `docs/`.
 
-This is tracked upstream as
-[zensical/zensical#934](https://github.com/zensical/zensical/issues/934).
-Check whether it's fixed in the Zensical version you're installing before
-assuming you still need this workaround.
+**There used to also be a real Zensical bug here, now fixed:** a `watch:`
+entry matching the config's own filename made `zensical build` exit 0,
+print no warning, and write zero files to `site/`
+([zensical/zensical#934](https://github.com/zensical/zensical/issues/934)),
+fixed upstream in **Zensical v0.0.62**
+([commit 5c0bd36](https://github.com/zensical/zensical/commit/5c0bd36e85ab5738c9664053db4acf2bdbca83fe)).
+Confirmed on 0.1.4 in this repo: adding `mkdocs.yml` back to `watch:` no
+longer breaks the build (page count unchanged). Still worth checking your
+installed version before assuming it's fixed if you're migrating a repo on
+an older Zensical — but either way, the right move is to leave the entry
+out, since it was never doing anything.
 
 ## Step 5 — Verify output matches, don't just eyeball it
 
@@ -329,15 +346,22 @@ Customize the message with a page from your own site that is actually
 affected. When the transition ends and MkDocs is no longer installed, delete
 `hooks/` and the `hooks:` entry.
 
-## Quick-reference: known gaps as of Zensical 0.0.61
+## Quick-reference: known gaps as of Zensical 0.1.4
 
 | Gap | Symptom | Workaround |
 |---|---|---|
-| `exclude_docs:` silently ignored | Files meant to be hidden (e.g. `TODO.md`, `image-prompt*.md`) build and get indexed anyway | None yet — keep such files out of `docs/` entirely until this ships |
 | `social` plugin (auto-generated card *images*) not implemented | No Cairo-composited social card for pages without their own `image:` | Give every page its own `image:` frontmatter (Step 6 covers the resulting meta tags) |
 | `hooks:` unsupported | Any Python post-build logic silently never runs | Move markup-injecting logic to a `theme.custom_dir` template override (Step 6) |
-| Self-referencing `watch:` entry | `zensical build` exits 0 with an empty `site/`, no warning | Remove the entry matching the config's own filename (Step 4); track [#934](https://github.com/zensical/zensical/issues/934) |
 | `gh-deploy` has no equivalent | `Error: No such command 'gh-deploy'` | GitHub Actions + Pages-from-Actions workflow (Step 7) |
+
+**Fixed, no longer gaps:** `exclude_docs:` was silently ignored as of 0.0.61
+— fixed as of 0.1.4 (confirmed in this repo). Self-referencing `watch:`
+entries used to exit 0 with an empty `site/`
+([#934](https://github.com/zensical/zensical/issues/934)) — fixed as of
+v0.0.62 (confirmed in this repo on 0.1.4). Still worth re-checking both
+against the exact version you install for a new migration, since this table
+reflects what's been verified in *this* repo, not a guarantee for every
+version in between.
 
 ## Verification checklist
 
@@ -346,9 +370,6 @@ affected. When the transition ends and MkDocs is no longer installed, delete
 
 - `mkdocs.yml` has been checked against the unsupported-settings and
   unsupported-flag lists in Step 3.
-
-- The `watch:` block, if present, does not contain an entry matching the
-  config file's own name.
 
 - Templated output (meta tags, or anything else a `hooks:` file used to
   produce) has been diffed between both builders, not just visually

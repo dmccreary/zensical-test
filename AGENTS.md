@@ -108,10 +108,21 @@ docs/img/                   cover image, license badge, mascot poses
   so MicroSims on top-level pages look broken there). Zensical never loads
   `hooks:` entries (verified on 0.0.62 and 0.0.63), and the hook stays
   silent on `mkdocs build`, so `mkdocs build --strict` still passes; keep it
-  that way — never make it warn on `build`. **Never add an entry matching the config
-  file's own name (`mkdocs.yml`) to `watch:`** — this makes Zensical
-  silently emit zero pages
-  ([zensical/zensical#934](https://github.com/zensical/zensical/issues/934)).
+  that way — never make it warn on `build`. **Never add an entry matching
+  the config file's own name (`mkdocs.yml`) to `watch:`** — it's redundant
+  on both builders regardless of any bug: mkdocs's own `commands/serve.py`
+  calls `server.watch(config.config_file_path)` unconditionally, and
+  Zensical's `config.py` says outright "Rust already watches the theme
+  directories and the config file." Listing it used to *also* trigger a real
+  Zensical bug — a `watch:` entry matching the config's own filename made
+  `zensical build` silently emit zero pages
+  ([zensical/zensical#934](https://github.com/zensical/zensical/issues/934))
+  — **fixed upstream in Zensical v0.0.62**
+  ([commit 5c0bd36](https://github.com/zensical/zensical/commit/5c0bd36e85ab5738c9664053db4acf2bdbca83fe)),
+  which this project's zensical env has carried the whole time it has used
+  Zensical, confirmed by re-adding the entry on 0.1.4 and getting an
+  unchanged page count (25/25) — but since both tools already watch the
+  config file on their own, there's no reason to list it either way.
   **Never start or kill `zensical
   serve`** either, for the same reason as `mkdocs serve` above.
 - **Prefer `uv` over `pip`** for any local Python environment work in this
