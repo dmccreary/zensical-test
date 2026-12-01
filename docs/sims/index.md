@@ -1,7 +1,7 @@
 ---
 title: "List of MicroSims for Migrating from MkDocs to Zensical"
 description: "A list of all the MicroSims used in the Migrating from MkDocs to Zensical course"
-image: /sims/index-screen-image.png
+image: sims/index-screen-image.png
 og:image: /sims/index-screen-image.png
 hide:
     toc

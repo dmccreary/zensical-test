@@ -1,7 +1,7 @@
 ---
 title: "History of Documentation and Publishing Tools"
 description: "Interactive vis-timeline MicroSim tracing 60+ years of book and documentation publishing tools, from early formatters through Markdown, MkDocs, Rust, and Zensical."
-image: /sims/publishing-tools-timeline/publishing-tools-timeline.png
+image: sims/publishing-tools-timeline/publishing-tools-timeline.png
 og:image: /sims/publishing-tools-timeline/publishing-tools-timeline.png
 twitter:image: /sims/publishing-tools-timeline/publishing-tools-timeline.png
 social:

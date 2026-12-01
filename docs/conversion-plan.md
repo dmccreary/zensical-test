@@ -74,9 +74,13 @@ For each repo, in order:
    still had zero working `og:image`/`twitter:image` tags, so "no hooks"
    does not mean "social previews already work." Delete any old
    `hooks/`-based script only after the diff in step 5 comes back clean.
-   Confirm the resulting absolute image URL is not doubled (`site_url`
-   already includes the repo name — a page's `image:` frontmatter must be
-   relative to `docs/`, not repeat the repo name).
+   Confirm the resulting absolute image URL is clean: `site_url` already
+   includes the repo name (don't repeat it in `image:`) *and* already ends
+   in `/` (don't start `image:` with a leading `/`, or you get a double
+   slash). Both bugs were found live in this repo's own sim pages and in
+   `digital-electronics` while building this step out — "copy the
+   pattern" isn't enough; also audit every existing `image:` entry in the
+   repo being migrated, not just the ones added for this migration.
 7. **Replace `mkdocs gh-deploy` with GitHub Actions** — copy this repo's
    `.github/workflows/docs.yml`, enable Pages-from-Actions
    (`gh api -X POST repos/OWNER/REPO/pages -f build_type=workflow`) before
@@ -123,7 +127,15 @@ than a file in the diff.
    For each content type present in the repo:
    - The page's `image:` frontmatter resolves to a URL that is not doubled
      (`https://dmccreary.github.io/<repo>/<repo>/...` is the bug — found
-     and fixed in book 1's own `sims/template/` scaffold frontmatter).
+     and fixed in book 1's own `sims/template/` scaffold frontmatter) *and*
+     has no double slash (`.../<repo>//sims/...` — caused by `image:`
+     frontmatter starting with a leading `/`, since `site_url` already ends
+     in one; found in this repo's own `sims/index.md` and two other sim
+     pages, and in `digital-electronics`, which is why Part B now says
+     `image:` must be `docs/`-relative with no leading `/`). GitHub Pages
+     happens to tolerate the double slash (resolves `200` anyway), but the
+     override's own `~` concatenation doesn't normalize it, so don't rely
+     on that — fix the frontmatter, not the template.
    - The referenced image file actually exists in the built `site/`
      *and* returns `200` once deployed — a frontmatter path pointing at a
      real file is not the same as the image being live.
