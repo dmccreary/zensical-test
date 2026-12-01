@@ -139,7 +139,13 @@ than a file in the diff.
    - The referenced image file actually exists in the built `site/`
      *and* returns `200` once deployed — a frontmatter path pointing at a
      real file is not the same as the image being live.
-   - Cover: `docs/index.md`'s `image:` frontmatter, tested on every repo.
+   - Cover: `docs/index.md`'s `image:` frontmatter, tested on every repo
+     with `bk-check-social-cover <repo-name>` (a pre-existing house script,
+     not written for this pilot) — it enforces a rule this plan didn't
+     know about until book 3: **the cover page's `og:image` basename must
+     be exactly `cover.png`**, not `cover.jpg` or anything else. Caught
+     `intelligent-book-template` using `cover.jpg`; fixed by switching to
+     an already-prepared `cover.png` in that repo's working tree.
    - MicroSims: at least one real (non-stub) sim page's `image:`
      frontmatter, tested on every repo that has one.
    - Stories / Posters: only `robot-faces`, `moving-rainbow`, and
@@ -181,7 +187,9 @@ PRs — these are personal repos, not team codebases needing PR review).
   `docs/posters/template/` scaffold pages — mirroring the existing
   `docs/sims/template/` pattern — so the template now documents the
   correct `image:` convention for all four content types (cover,
-  MicroSim, story, poster) for every future book cloned from it. Also
+  MicroSim, story, poster) for every future book cloned from it.
+  **Follow-up:** `cover.jpg` was later switched to `cover.png` once book 3
+  surfaced the `bk-check-social-cover` basename rule (see below). Also
   caught and fixed a real bug while wiring this up: the `sims/template/`
   scaffold's placeholder `image:` path doubled the repo name
   (`intelligent-book-template/sims/...` on top of `site_url` already
@@ -201,8 +209,19 @@ PRs — these are personal repos, not team codebases needing PR review).
   yet (`binary-place-value`, `decimal-to-binary-stepper`,
   `single-logic-gate`) — a real, pre-existing content gap, not fabricated
   or fixed, flagged for the author to add real screenshots.
-- ⬜ Not started: `circuit-simulator`, `information-systems`,
-  `beginning-electronics`, `cybersecurity`, `robot-faces`,
-  `moving-rainbow`, `learning-micropython`, `coding-club`. Each of these
-  now gets the `overrides/main.html` social-preview step as a standard
-  part of the runbook (Part B item 6), not a follow-up.
+- ✅ **Done — `circuit-simulator`** (2026-12-01): first repo in the pilot
+  that actually had the self-referencing `watch:` bug (removed the whole
+  `watch:` block, not just the bad entry) *and* a real pre-existing
+  `hooks:`-based social preview script (`plugins/social_override.py`).
+  Ported it faithfully to `overrides/main.html` (its own docstring said
+  "no site-wide default" despite a stale `mkdocs.yml` comment claiming
+  one — verified against the actual code, not the comment), deleted the
+  old hook, confirmed with `bk-check-social-cover circuit-simulator` that
+  it passes clean. Fixed one leading-`/` `image:` entry
+  (`sims/simulator-architecture/`). 26/26 page parity, `exclude_docs`
+  confirmed still working.
+- ⬜ Not started: `information-systems`, `beginning-electronics`,
+  `cybersecurity`, `robot-faces`, `moving-rainbow`, `learning-micropython`,
+  `coding-club`. Each of these now gets the `overrides/main.html`
+  social-preview step, audited against `bk-check-social-cover`, as a
+  standard part of the runbook (Part B item 6), not a follow-up.
