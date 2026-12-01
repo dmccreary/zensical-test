@@ -236,6 +236,67 @@ isn't needed for every box on the checklist to be restated per repo.
   legitimate edit) by checking the common ancestor and comparing against
   origin's own independent fix, then fixed via rebase rather than
   guessing which value was "right" from inspection alone.
+- **The silently-dropped-third-party-plugin pattern isn't limited to the
+  network-graph case** — `hydroponics` had the same thing happen to
+  `glightbox` (image lightbox): the `<a class="glightbox">` markup still
+  renders under Zensical, but the JS/CSS bundle is missing, so clicking
+  an image opens the raw file instead of an overlay. Same standing
+  call: not a blocker, flag in `docs/TODO.md`, don't chase a fix.
+- **A new `exclude_docs` variant**: a scratch file can be `TODO.txt`,
+  not just `TODO.md` (`intro-to-physics-course`) — check for both
+  extensions.
+- **The iframe-rewrite gotcha has a mirror-image failure mode.** Every
+  prior instance was "author didn't compensate for Zensical's rewrite
+  and it broke." `it-management-graph` and `learning-graphs` both had
+  the opposite: the author had *already* hand-adjusted a flat page's
+  relative iframe path to compensate for MkDocs' lack of rewriting —
+  correct under MkDocs, but Zensical's own rewrite then double-adjusts
+  it into a broken URL. Fix is the same shape (correct the path), but
+  check both directions, not just "missing adjustment." Verify with
+  real URL resolution (`urllib.parse.urljoin` against the live site
+  prefix) rather than trusting a local file-existence check, which can
+  give a false pass.
+- **A repo can commit its own `site/` build output directly to `main`**
+  instead of deploying from a separate `gh-pages` branch
+  (`lambda-graph-visualization`) — explains otherwise-mysterious
+  permanent uncommitted diffs on every `git status`. Pre-existing, out
+  of migration scope, left alone.
+- **The local checkout can be on a feature branch, not the repo's HEAD
+  branch, with real unmerged work ahead of it.** `ir-textbook`'s
+  checkout was on `add-feature-checklist` (7 commits ahead of `main`).
+  The subagent correctly did the migration on `main` only (per the hard
+  constraint to always target the HEAD branch), leaving the feature
+  branch untouched — **that branch still needs the author to merge or
+  rebase it separately**; it does not include the migration yet.
+- **An output-path collision (the `faq.md`/`index.md` class) can already
+  be silently broken under plain MkDocs, not just newly hard-erroring
+  under Zensical.** `ir-textbook`'s `docs/glossary-app.md` had been
+  silently clobbering the site's own real interactive-glossary Vue app
+  this whole time — verified empirically pre-migration. Worth checking
+  whether a "new" Zensical collision error is actually exposing an
+  existing, already-broken feature.
+- **A page can be simultaneously nav-linked and excluded via
+  `exclude_docs`** — a real, pre-existing self-contradiction even under
+  plain MkDocs (`infographics`'s `sims/template/index.md`). Caught by
+  strict-mode; resolved by removing the stale nav entry, not the
+  exclude.
+- **`zensical build` can hard-crash outright (not just warn)** on
+  malformed-but-MkDocs-tolerated markdown. `intelligent-textbooks` hit a
+  `TypeError` deep in Zensical's glightbox/toc postprocessor chain on
+  every build. Root cause: a heading + `<div class="upper-alpha"
+  markdown>` block with 2 stray leading spaces (pasted from an agent
+  transcript). Found via a standalone repro script and bisection across
+  all 196 `.md` files, not guessing — fixed by de-indenting to match the
+  same construct's correct form used elsewhere in the same repo. If
+  `zensical build` crashes rather than just warning, suspect malformed
+  markdown syntax before suspecting Zensical itself.
+- **`git add` can silently fail to stage files even when `git status`
+  looks clean afterward**, if one pathspec in a multi-path `git add`
+  call is bad. `intro-to-graph`'s first migration commit was missing 13
+  files (including `mkdocs.yml` itself) this way — only caught because
+  the live site's social tags looked wrong post-deploy. **Verify a
+  commit's actual contents (`git show --stat`) after staging with
+  multiple paths, don't just trust a clean `git status`.**
 
 ## Batch 1 (5 repos) — 2026-12-01
 
@@ -322,3 +383,20 @@ isn't needed for every box on the checklist to be restated per repo.
 | `health-education` | ✅ Done, live | Hooks-based social override, social, pre-existing `custom_dir` | 1154/1154 parity — largest repo in the fleet so far. Deliberately skipped one `exclude_docs` glob that would have deleted real content; 21 orphaned pages (19 sims + 2 others) added to nav. |
 | `how-to-gas-up-the-snowblower` | ✅ Done, live | None (tiny single-page how-to guide) | 4/4 parity. Fixed a git-history mistake where 2 local commits had carried an unrelated repo's rename into this repo's `mkdocs.yml` (see new finding above); deleted a stale junk HTML build artifact. |
 | `ethics-course` (re-run) | ✅ Done, live | Full set + a badly-resolved prior merge (see new finding above) | 90/90 parity. Unblocked after Dan resolved the original mid-merge conflict himself; the subagent found and properly fixed literal conflict markers left committed in one file. |
+
+## Batch 7 (10 repos) — 2026-12-01
+
+**10/10 live, zero blockers — the cleanest batch yet.**
+
+| Repo | Status | Blockers | Notes |
+|---|---|---|---|
+| `hydroponics` | ✅ Done, live | Hooks-based social override | 144/144 parity. Surfaced the `glightbox` silently-dropped-plugin finding above. |
+| `infographics` | ✅ Done, live (with documented gaps) | Custom `setup.py`-registered plugin | 239/239 parity. The old literal `exclude_docs` list had let 59 dev-only `TODO.md` files build as live orphan pages — fully caught by the glob broadening. Found a page simultaneously nav-linked and excluded (see above). |
+| `intelligent-book-advisory-board` | ✅ Done, live (with documented gap) | Hooks-based social override | 9/9 parity, cleanest repo in the fleet so far. Another stash-pop merge conflict, resolved keeping both sides. |
+| `intelligent-textbooks` | ✅ Done, live (with documented gaps) | Hooks-based social override, a 3rd `copy_slide_sources.py`-style hook | 221/221 parity. **Found and fixed a genuine Zensical build crash** (see above) via repro-script bisection. |
+| `intro-to-graph` | ✅ Done, live (with documented gaps) | Hooks-based social override | 81/81 parity. Caught and fixed its own incomplete first commit (see the `git add` finding above) before reporting done. |
+| `intro-to-physics-course` | ✅ Done, live (with documented gap) | Hooks-based social override | 287/287 parity. Surfaced the `TODO.txt` `exclude_docs` variant above. |
+| `ir-textbook` | ✅ Done, live (with documented gaps) | Hooks-based social override; checkout was on a feature branch, not `main` | 55/55 parity. See both findings above — the feature branch needs merging separately, and the real already-broken output-path collision is now fixed. |
+| `it-management-graph` | ✅ Done, live | Hooks-based social override | 199/199 parity, zero gaps. Surfaced the mirror-case iframe-rewrite finding above. |
+| `lambda-graph-visualization` | ✅ Done, live (with documented gaps) | None pre-existing (social previews never worked here) | 22/22 parity. Untracked a 77-file `.cache/` dir; surfaced the "`site/` committed to `main`" finding above. |
+| `learning-graphs` | ✅ Done, live | Hooks-based social override | 412/412 parity, zero gaps. Confirmed the mirror-case iframe-rewrite bug a second time, verified via real URL resolution. |
