@@ -101,6 +101,15 @@ For each repo, in order:
    safety net — it still catches nav/link breaks Zensical doesn't flag.
 9. **Add the sanctioned `hooks/mkdocs_serve_warning.py`** guard (copied
    verbatim) for the transition period, removed once MkDocs is retired.
+10. **Check for invalid YAML frontmatter** — `grep -rn '^title:.*: '
+    docs/` (and the same for `description:`) for an unquoted colon inside
+    a scalar value. MkDocs' lenient line-based meta parser tolerates it;
+    Zensical's strict YAML parser doesn't, and the failure cascades into
+    "page does not exist" errors on every page linking to the one that
+    failed to parse. Quote the value, don't touch anything else.
+11. **Untrack any `.DS_Store` committed by mistake** — `git ls-files |
+    grep -i '\.DS_Store$'`; these are almost always already in
+    `.gitignore`, just never removed from the index after the fact.
 
 **Recommended sequencing:** 1 → 2 (prove the clean path) → 3 (prove the
 watch-bug fix on the small repo) → 10 (prove it at scale) → 4 (prove
@@ -285,3 +294,24 @@ PRs — these are personal repos, not team codebases needing PR review).
   Also fixed one unrelated pre-existing dead nav entry (stale
   "References," same pattern as book 4). 188/188 parity;
   `bk-check-social-cover` passes.
+- ✅ **Done — `robot-faces`** (2026-12-01): first repo with real
+  `docs/stories/` content to test for real. `exclude_docs` converted to
+  globs (no gap existed yet, but future-proofed anyway). `social:
+  {cards: false}` missing from the same "cover + one other special page"
+  pattern as books 5-6 (here: `learning-graph/mascot-test.md`). Fixed 56
+  leading-`/` `image:` entries; all referenced files exist (no gap this
+  time). **Found a new, significant bug class: invalid YAML
+  frontmatter.** 5 pages had an unquoted `title:` containing a colon
+  (e.g. `title: MicroPython Fundamentals II: Functions & the FrameBuf
+  Module`) — valid under MkDocs' lenient line-based meta parser, a hard
+  parse error under Zensical's strict YAML parser. The failure cascades:
+  every page that fails to parse also fails to register, so every other
+  page linking to it reports "page does not exist" — 95 reported issues
+  traced back to just 5 root causes. **Add this to the per-repo audit:
+  grep for `^(title|description):.*: ` (colon-space inside an unquoted
+  scalar) and quote any match.** Also created a genuinely missing
+  `kits/index.md` landing page (mechanically assembled from 3 real
+  sub-pages already in nav — not fabricated), and untracked a `.DS_Store`
+  that had been accidentally committed despite being gitignored.
+  291/291 parity; `bk-check-social-cover` passes; a real story page
+  confirmed correct.
