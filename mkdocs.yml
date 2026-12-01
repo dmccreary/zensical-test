@@ -34,6 +34,7 @@ nav:
   - About: about.md
   - Why Zensical?: why-zensical.md
   - Migration Steps: migration-steps.md
+  - Zensical Conversion Plan: conversion-plan.md
   - Background on Web Publishing Tools: background-on-web-publishing-tools.md
   - Proposed AGENTS.md Addition: proposed-agents-addition.md
   - Equation Rendering Test (KaTeX): katex-test.md
@@ -155,16 +156,17 @@ exclude_docs: |
   **/cover-image-prompt.md
   **/TODO.md
 
-# Rebuild on changes during `mkdocs serve`
-# NOTE: do not add `mkdocs.yml` to this list. A `watch:` entry matching the
-# config file's own name makes Zensical v0.0.61 (and possibly later) silently
-# emit zero pages on `zensical build` -- no error, no warning, just an empty
-# site/ dir. Reproduced with a minimal repro; see
-# https://github.com/zensical/zensical/issues (file a report if unfixed).
-# mkdocs itself handles this fine, but the shared config must stay
-# dual-compatible, so this entry is left out for both builders.
-watch:
-  - docs
+# No `watch:` block: both builders already watch docs_dir and the config
+# file natively, with or without an explicit `watch:` entry for them --
+# confirmed in mkdocs's own commands/serve.py (calls server.watch(docs_dir)
+# and server.watch(config.config_file_path) unconditionally, before the
+# user's `watch:` list is even applied) and in zensical's config.py ("Rust
+# already watches the theme directories and the config file"). A `watch:`
+# entry matching the config's own filename (`mkdocs.yml`) used to also
+# trigger a real Zensical bug (zensical/zensical#934 -- `zensical build`
+# silently emitting zero pages), fixed upstream in v0.0.62 (commit 5c0bd36),
+# but the `watch:` block itself was always redundant on both builders, bug
+# or no bug.
 
 # MkDocs-only guard: log a warning when someone previews this book with
 # `mkdocs serve`. MkDocs doesn't rewrite relative <iframe src> paths, so
