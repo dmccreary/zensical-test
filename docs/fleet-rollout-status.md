@@ -186,6 +186,56 @@ isn't needed for every box on the checklist to be restated per repo.
   rebuilds plus RFC 3986 URL-resolution math before fixing — the fix also
   happened to be exactly what `mkdocs build --strict`'s own "did you
   mean" suggestion already pointed at.
+- **A more severe git blocker than a normal diverged push or mid-merge:
+  completely disjoint histories.** `genai-arch-patterns`'s local `main`
+  and `origin/main` share **no common ancestor at all** (different
+  "Initial commit" hashes, 75 vs. 72 unrelated commits each), even
+  though the actual file trees are nearly identical. `git rebase` isn't
+  a meaningful operation with no merge-base — the subagent correctly
+  left the migration committed locally and did not force-push or guess.
+  **This needs the author's own decision** (which history is canonical;
+  likely a deliberate force-push or an `--allow-unrelated-histories`
+  merge) before it can reach GitHub — now 4 repos parked on real git
+  problems of one kind or another (`atam`, `computer-science`,
+  `economics-course`, `genai-arch-patterns`).
+- **A fourth social-override delivery mechanism**: an *editable pip
+  install* whose package pointed at a **different repo's** plugin file
+  on disk (`geometry-course`'s `social_override` package resolved to
+  `economics-course`'s `plugins/social_override.py`) — a leftover from
+  local dev setup, not `hooks:`, not a `setup.py` entry_point registered
+  in the same repo. Same fix: port the logic (read the referenced file,
+  wherever it actually lives) to `overrides/main.html`.
+- **A `.cache/` directory (the `social` plugin's own build cache) can
+  get accidentally committed** — seen in `graph-data-modeling-course`
+  (143 files, 35MB, a full font set) and `genai-arch-patterns` (166
+  files). Untrack it and add `.cache` to `.gitignore`; check for this
+  alongside the existing `.DS_Store` check.
+- **A merge can look fully resolved (clean `git status`, no
+  `MERGE_HEAD`) while still having literal `<<<<<<<` conflict markers
+  committed inside a file** — a human resolution mistake baked into a
+  successful commit, not a live git state. `ethics-course` had this in
+  `docs/sims/ai-fairness-tradeoffs/metadata.json` after Dan resolved its
+  earlier mid-merge blocker himself. Caught because the invalid JSON
+  broke parsing; fixed by tracing `git log` on that file to find what
+  the real intended resolution already was in a later commit, not by
+  guessing. **Worth a `git log --all -p <file>` sanity check on any
+  repo that was just manually unblocked from a merge conflict.**
+- **Popping a stash can itself produce a real merge conflict**, when the
+  author's own uncommitted WIP touches the same file the migration
+  edited. `glo-coding-club`'s stashed WIP had independently changed
+  `mkdocs.yml` (theme logo, a new nav section) while the migration
+  added `theme.variant`/`custom_dir`. Resolved by keeping both sides;
+  left the merged result uncommitted in the working tree exactly as WIP
+  should be — never commit someone else's in-progress work as part of
+  the migration commit.
+- **A local commit can mistakenly carry an unrelated repo's edit into
+  this repo's `mkdocs.yml`.** `how-to-gas-up-the-snowblower` had 2 local
+  commits that had applied a different repo's `claude-skills`→
+  `ibook-skills` rename onto this repo, overwriting its real
+  `site_name`/`site_url`/`repo_url`. Confirmed as an error (not a
+  legitimate edit) by checking the common ancestor and comparing against
+  origin's own independent fix, then fixed via rebase rather than
+  guessing which value was "right" from inspection alone.
 
 ## Batch 1 (5 repos) — 2026-12-01
 
@@ -256,3 +306,19 @@ isn't needed for every box on the checklist to be restated per repo.
 | `food-science` | ✅ Done, live (with documented gap) | Full set (hooks, exclude_docs) | 144/144 parity. Single-rooted content gap: 12 story pages reference cover/panel images never generated, flagged in `docs/TODO.md`. |
 | `forensic-science` | ✅ Done, live | Full set (hooks, exclude_docs) | 225/225 parity. Several pre-existing dead-link fixes; zero missing images. |
 | `functions` | ✅ Done, live (with documented gap) | Full set (hooks, exclude_docs) | 122/122 parity. Added an orphaned reference page to nav; one genuine pre-existing anchor gap left documented. |
+
+## Batch 6 (10 repos) — 2026-12-01
+
+| Repo | Status | Blockers | Notes |
+|---|---|---|---|
+| `game-of-thrones-tg` | ✅ Done, live | None (clean-baseline, non-textbook demo site) | 13/13 parity. Fixed a wrong `site_url`/`repo_url` domain and a stale `master`-branch `edit_uri`. |
+| `genai-arch-patterns` | ⚠️ **Blocked — needs your decision** | Disjoint git histories with `origin/main` (no common ancestor) | Migration done, committed locally (`7853599`), not pushed. See new finding above. |
+| `genetics` | ✅ Done, live | Custom `setup.py`-registered plugin, social | 153/153 parity, clean full-blocker case. 2 orphaned pages added to nav. |
+| `geometry-course` | ✅ Done, live (with documented gaps) | Social override via a **cross-repo editable pip install** (new variant, see above) | 447/447 parity. Fixed 82 broken `../` links in one file — the single largest link-rot fix in the fleet so far. Created a missing `cover.png`. |
+| `glo-coding-club` | ✅ Done, live (with documented gaps) | Hooks-based social override | 10/10 parity. Stash-pop produced a real merge conflict with the author's own WIP — resolved keeping both sides, left WIP uncommitted (see new finding above). |
+| `graph-algorithms` | ✅ Done, live | None pre-existing (no social-preview mechanism existed) | 146/146 parity. Converted cover `.webp`→`.png`, wired fresh frontmatter. |
+| `graph-data-modeling-course` | ✅ Done, live | None pre-existing (clean baseline) | 96/96 parity. Found and untracked an accidentally-committed `.cache/` dir (see new finding above); 4 orphaned pages added to nav. |
+| `graph-lms` | ✅ Done, live (with documented gaps) | None pre-existing (clean baseline) | 52/52 parity. Fixed a case-sensitivity filename bug and 6 broken glossary anchors; flagged some orphaned pages with apparent cross-project content contamination. |
+| `health-education` | ✅ Done, live | Hooks-based social override, social, pre-existing `custom_dir` | 1154/1154 parity — largest repo in the fleet so far. Deliberately skipped one `exclude_docs` glob that would have deleted real content; 21 orphaned pages (19 sims + 2 others) added to nav. |
+| `how-to-gas-up-the-snowblower` | ✅ Done, live | None (tiny single-page how-to guide) | 4/4 parity. Fixed a git-history mistake where 2 local commits had carried an unrelated repo's rename into this repo's `mkdocs.yml` (see new finding above); deleted a stale junk HTML build artifact. |
+| `ethics-course` (re-run) | ✅ Done, live | Full set + a badly-resolved prior merge (see new finding above) | 90/90 parity. Unblocked after Dan resolved the original mid-merge conflict himself; the subagent found and properly fixed literal conflict markers left committed in one file. |
