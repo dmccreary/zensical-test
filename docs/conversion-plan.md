@@ -220,8 +220,25 @@ PRs — these are personal repos, not team codebases needing PR review).
   it passes clean. Fixed one leading-`/` `image:` entry
   (`sims/simulator-architecture/`). 26/26 page parity, `exclude_docs`
   confirmed still working.
-- ⬜ Not started: `information-systems`, `beginning-electronics`,
-  `cybersecurity`, `robot-faces`, `moving-rainbow`, `learning-micropython`,
-  `coding-club`. Each of these now gets the `overrides/main.html`
-  social-preview step, audited against `bk-check-social-cover`, as a
-  standard part of the runbook (Part B item 6), not a follow-up.
+- ✅ **Done — `information-systems`** (2026-12-01): first repo already
+  using `theme.custom_dir: overrides` (for a custom `404.html`) but no
+  social-preview mechanism — confirmed adding `overrides/main.html`
+  alongside an existing override file works fine. **Found the worst
+  image-frontmatter gap in the pilot so far:** of 44 `image:` entries, 42
+  had a leading `/` (including the cover page, which *also* doubled the
+  repo name — both bugs stacked on one line), one was missing its
+  `sims/<id>/` path prefix entirely, and **39 of 44 point at PNG files
+  that don't exist at all** — only the cover, one mascot-test page, and 3
+  sims have real images. Fixed every path bug; left the 39 missing files
+  as a flagged, un-fabricated content gap. Also fixed 3 pre-existing
+  (non-Zensical) dead links: a stale top-level "References" nav entry
+  with no file (removed), and two cross-references pointing at renamed
+  chapter/sim directories. 188/188 page parity; `bk-check-social-cover`
+  passes.
+- ⬜ Not started: `beginning-electronics`, `cybersecurity`, `robot-faces`,
+  `moving-rainbow`, `learning-micropython`, `coding-club`. Each of these
+  now gets the `overrides/main.html` social-preview step, audited against
+  `bk-check-social-cover` *and* a full `image:` frontmatter path/existence
+  sweep (not just a spot check — book 4 showed the gap can be nearly the
+  whole repo), as a standard part of the runbook (Part B item 6), not a
+  follow-up.
