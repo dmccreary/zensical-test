@@ -132,7 +132,16 @@ docs/img/                   cover image, license badge, mascot poses
   installer. Leave `.github/workflows/docs.yml`'s plain `pip install
   zensical` step as-is unless asked to change it — it runs on a locked-down
   `setup-python` CI image, exactly the case where falling back to `pip` is
-  correct.
+  correct, and for a dependency tree this small the two installers are a
+  wash on speed anyway.
+  **Known divergence to watch for:** local testing installs via `uv pip
+  install --upgrade zensical` while CI installs via plain `pip install
+  zensical`. The two resolvers can land on different (but
+  requirements-compatible) versions of zensical's own dependencies, so a
+  build that's clean locally is not a guarantee CI will produce byte-identical
+  output -- if a CI-only build discrepancy ever shows up, check `pip list`
+  in the Actions log against the local `zensical` env's resolved versions
+  before assuming the config itself is the problem.
 
 The same "verify parity, then default to the Rust successor" pattern used
 for Zensical/`uv` above extends further. None of the following are
