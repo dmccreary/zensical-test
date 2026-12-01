@@ -132,6 +132,12 @@ PRs — these are personal repos, not team codebases needing PR review).
   classic` added, `hooks/mkdocs_serve_warning.py` added,
   `.github/workflows/docs.yml` added, GitHub Pages source switched to
   "GitHub Actions," deploy verified green and live site spot-checked.
-- ⬜ Not started: `digital-electronics`, `circuit-simulator`,
-  `information-systems`, `beginning-electronics`, `cybersecurity`,
-  `robot-faces`, `moving-rainbow`, `learning-micropython`, `coding-club`.
+- ✅ **Done — `digital-electronics`** (2026-12-01): zero-blocker case
+  confirmed clean at 96 pages (vs. 27 for the template). Same `variant:
+  classic` / hook / Actions-workflow / Pages-switch treatment. Also fixed
+  one pre-existing (non-Zensical) broken link: the `sims/template/`
+  scaffold page referenced a placeholder `./image.png` that was never
+  added; removed the dead reference rather than fabricate an asset.
+- ⬜ Not started: `circuit-simulator`, `information-systems`,
+  `beginning-electronics`, `cybersecurity`, `robot-faces`,
+  `moving-rainbow`, `learning-micropython`, `coding-club`.
