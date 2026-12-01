@@ -350,3 +350,37 @@ PRs — these are personal repos, not team codebases needing PR review).
   364/364 `zensical`/non-strict-`mkdocs` parity; `mkdocs build --strict`
   does **not** pass clean here, for the documented pre-existing reasons
   above — the first repo in the pilot where that's true.
+- ✅ **Done — `learning-micropython`** (2026-12-01): has both real
+  `docs/stories/` and `docs/posters/` content. `custom_dir` was
+  commented out (inactive) — enabled fresh as `overrides/`, the standard
+  name, rather than reviving `theme` (book 8's name). `exclude_docs`
+  converted to the substring-match globs from book 8's lesson, catching 3
+  nested `TODO.md` files and an `infographic-image-prompts.md` variant a
+  literal list had missed.
+  **Caught and corrected a bug in my own audit process**: the grep
+  command used since book 7 to check for invalid YAML frontmatter
+  (`grep -rln PATTERN docs/ | grep -v '"'`) is broken — piping `grep -l`
+  filenames through `grep -v '"'` checks the *filename* for a quote
+  character, never the matched line's content, so it never actually
+  filtered anything. It happened not to matter for book 7 (all 5 real
+  matches were genuinely unquoted), but retroactively re-checked books
+  1-8 with real YAML parsing (`python3 -c "import yaml; ..."`) to be
+  sure — confirmed 0 missed issues. **Use the Python/yaml check, not
+  grep, for this going forward.**
+  Found and fixed 10 pre-existing (non-Zensical) broken links, most
+  traced to one earlier content move (`docs/prompts/` →
+  `docs/teachers-guide/prompts/`, with 4 site-wide references and 2 of
+  the moved page's own outbound links never updated), plus 2 other
+  under-`../`'d links, 2 stale nav entries (one a literal space inside a
+  filename), and one dead anchor re-pointed at a real cross-reference.
+  Found but did not fabricate: a story with full prose and 13 written
+  image *prompts* but zero of the actual images ever generated — the
+  most-written, least-illustrated story in the pilot.
+  **Mid-migration, a push was rejected** — new commits had landed on
+  `origin/main` (real content: new I2C MicroSims) while working locally.
+  Checked for file-level overlap before doing anything (only `mkdocs.yml`
+  overlapped, in an unrelated nav section), then `git rebase origin/main`
+  cleanly, re-verified both builds, and pushed — never force-pushed, no
+  work lost on either side. 469/469 `zensical`/non-strict-`mkdocs`
+  parity after the rebase; `mkdocs build --strict` has the one documented
+  pre-existing gap (the unillustrated story) and nothing else.
