@@ -148,17 +148,12 @@ extra_javascript:
   - https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js
 
 # Exclude prompt scratch files and TODOs from build/search/sitemap.
-# NOTE: `exclude_docs` is silently ignored under Zensical as of 0.0.61 (see
-# the gap noted in AGENTS.md) -- an uncommented entry here would work under
-# `mkdocs build` but give a false impression of working under `zensical
-# build`, where these files would still leak into the site. Left commented
-# out so this stays documentation of intent rather than a broken filter.
-# exclude_docs: |
-#   **/image-prompt*.md
-#   **/image-prompts*.md
-#   **/cover-prompt.md
-#   **/cover-image-prompt.md
-#   **/TODO.md
+exclude_docs: |
+  **/image-prompt*.md
+  **/image-prompts*.md
+  **/cover-prompt.md
+  **/cover-image-prompt.md
+  **/TODO.md
 
 # Rebuild on changes during `mkdocs serve`
 # NOTE: do not add `mkdocs.yml` to this list. A `watch:` entry matching the

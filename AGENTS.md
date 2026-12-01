@@ -75,9 +75,13 @@ docs/img/                   cover image, license badge, mascot poses
   faster of the two — but `mkdocs build --strict` remains the one
   **authoritative** check (see *Quality assurance* below): it catches nav
   omissions and broken links that Zensical doesn't yet flag, so a clean
-  `zensical build` alone never means a change is verified. Two gaps remain
-  as of Zensical 0.0.61: `exclude_docs:` is silently ignored (no workaround
-  yet; harmless until a `TODO.md`/`image-prompt*.md` file exists), and the
+  `zensical build` alone never means a change is verified. **`exclude_docs:`
+  is fixed as of Zensical 0.1.4** — confirmed working (verified by upgrading
+  this project's `zensical` env from 0.0.62 to 0.1.4 via `uv pip install
+  --upgrade zensical`, then uncommenting `exclude_docs:` in `mkdocs.yml` and
+  rebuilding): excluded files no longer appear in `site/`, and `zensical
+  build` now even flags a markdown link into an excluded file as a broken
+  link (`mkdocs build --strict` already did). One gap remains: the
   `social` plugin (Cairo-based auto-generated card *images*) isn't
   implemented. **Relative `<iframe src>` paths are NOT a gap:** `zensical
   build` and `zensical serve` rewrite them identically (checked on 0.0.62
