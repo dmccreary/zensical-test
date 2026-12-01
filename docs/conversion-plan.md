@@ -273,3 +273,15 @@ PRs — these are personal repos, not team codebases needing PR review).
   and a full `image:` frontmatter path/existence sweep, audited against
   `bk-check-social-cover`, as standard parts of the runbook (Part B item
   6), not follow-ups.
+- ✅ **Done — `cybersecurity`** (2026-12-01): second repo with an active
+  `social` plugin, confirming book 5's fix generalizes — this repo's old
+  hook used a *different* technique (regex-replacing the plugin's
+  auto-generated tag in post-processing) that a Jinja override can't
+  replicate, so the port is `social: {cards: false}` frontmatter either
+  way. 74 of 76 pages already had it; same 2 pages missed as in book 5
+  (cover, `sims/index.md`) — a recurring pattern worth expecting in the
+  remaining repos too. `exclude_docs` already used globs here, no fix
+  needed. Fixed 74 leading-`/` entries; 1 missing image file flagged.
+  Also fixed one unrelated pre-existing dead nav entry (stale
+  "References," same pattern as book 4). 188/188 parity;
+  `bk-check-social-cover` passes.
