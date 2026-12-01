@@ -81,6 +81,17 @@ For each repo, in order:
    `digital-electronics` while building this step out — "copy the
    pattern" isn't enough; also audit every existing `image:` entry in the
    repo being migrated, not just the ones added for this migration.
+   **If the `social` plugin is active** (uncommented in `plugins:`, as in
+   `beginning-electronics`, the first repo in the pilot where it was),
+   Zensical auto-generates its own `/assets/images/social/<page>.png`
+   card via post-processing that runs *after* template rendering — it
+   doesn't check page-level `image:` frontmatter, so it collides with
+   `overrides/main.html`'s tag on every page, producing two `og:image`
+   tags with no defined winner. Fix: every page with `image:` frontmatter
+   also needs `social: {cards: false}` frontmatter to suppress Zensical's
+   auto-card. Check this on *every* page with `image:`, not just the
+   cover — in `beginning-electronics`, 72 of 73 already had it (the
+   author had already solved this), only the cover page was missing it.
 7. **Replace `mkdocs gh-deploy` with GitHub Actions** — copy this repo's
    `.github/workflows/docs.yml`, enable Pages-from-Actions
    (`gh api -X POST repos/OWNER/REPO/pages -f build_type=workflow`) before
@@ -119,7 +130,16 @@ than a file in the diff.
    rather than 404ing.
 4. **`exclude_docs` check** (repos #3–10): confirm the excluded scratch
    files (the `TODO.md`/`image-prompt*.md` pattern) are absent from the
-   built `site/`.
+   built `site/`. Also check the `exclude_docs:` block's own patterns are
+   **globs (`**/TODO.md`), not a literal per-file list** —
+   `beginning-electronics` listed 10 exact `image-prompt.md` paths and
+   `labs/TODO.md` only, so 6 of 7 actual `TODO.md` files and
+   `cover-image-prompt.md` were silently never excluded at all (the list
+   just hadn't been updated as new scratch files were added). Converting
+   to globs exposed a dead link in `img/mascot/character-sheet.md` that
+   had been masked until then — same bug, same boilerplate text, as the
+   one already fixed in `zensical-test` and `intelligent-book-template`;
+   check that file specifically in every remaining repo.
 5. **Social preview images (critical — test per content type, not just
    per repo):** maintaining correct `og:image`/`twitter:image` tags for
    the **cover page, MicroSims, stories, and posters** is a critical
@@ -235,10 +255,21 @@ PRs — these are personal repos, not team codebases needing PR review).
   with no file (removed), and two cross-references pointing at renamed
   chapter/sim directories. 188/188 page parity; `bk-check-social-cover`
   passes.
-- ⬜ Not started: `beginning-electronics`, `cybersecurity`, `robot-faces`,
-  `moving-rainbow`, `learning-micropython`, `coding-club`. Each of these
-  now gets the `overrides/main.html` social-preview step, audited against
-  `bk-check-social-cover` *and* a full `image:` frontmatter path/existence
-  sweep (not just a spot check — book 4 showed the gap can be nearly the
-  whole repo), as a standard part of the runbook (Part B item 6), not a
-  follow-up.
+- ✅ **Done — `beginning-electronics`** (2026-12-01): full blocker set at
+  real scale (268 pages) — first repo with the `social` plugin actually
+  active, which **discovered the duplicate-`og:image`-tag bug** (Part B
+  item 6) and confirmed the fix (`social: {cards: false}` frontmatter,
+  already present on 72 of 73 pages, added to the 1 missing one). Also
+  **discovered the `exclude_docs`-uses-literal-paths-not-globs bug** (Part
+  C item 4), converting to globs exposed the same `character-sheet.md`
+  dead link already fixed in books 1-and-this-repo's-predecessor. Fixed
+  72 leading-`/` `image:` entries; left 1 missing image file flagged.
+  268/268 page parity; `bk-check-social-cover` passes; single, correct
+  `og:image`/`twitter:image` pair confirmed live on cover and a real sim.
+- ⬜ Not started: `cybersecurity`, `robot-faces`, `moving-rainbow`,
+  `learning-micropython`, `coding-club`. Each of these now gets the
+  `overrides/main.html` social-preview step, the `social: {cards: false}`
+  check if the `social` plugin is active, the `exclude_docs` glob check,
+  and a full `image:` frontmatter path/existence sweep, audited against
+  `bk-check-social-cover`, as standard parts of the runbook (Part B item
+  6), not follow-ups.
