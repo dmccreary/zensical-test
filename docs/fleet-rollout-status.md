@@ -91,6 +91,34 @@ isn't needed for every box on the checklist to be restated per repo.
   404'd a real chunk of the site); (2) any bugs *inside* the submodule's
   own content are out of scope — fix them in that submodule's own repo,
   not from the parent.
+- **Two source files can resolve to the same output path under
+  `use_directory_urls`, and the two builders disagree on what to do about
+  it.** `circuits` had both `docs/faq.md` and `docs/faq/index.md`
+  building to `faq/index.html`. MkDocs silently let one clobber the
+  other with **no warning at all** (even under `--strict`); Zensical
+  raises a hard `RuntimeError: ... has multiple owners` and refuses to
+  build. Fix: rename one file to a distinct slug (keep the nav label if
+  the rename is cosmetic) and re-point any incoming links. Worth an
+  explicit check (`find docs -name index.md` vs. sibling `same-name.md`
+  files) on any repo that fails `zensical build` with this error.
+- **A `hooks:` entry can regenerate a file a live page depends on, not
+  just social-preview tags** — a second instance of the pattern first
+  seen in `ai-for-ee-research`. `book-dashboard`'s
+  `sync_books_manifest.py` hook rebuilds `docs/book-data/books.json` (fed
+  live to the dashboard's book-selector) from per-book status files on
+  every `mkdocs build`; Zensical runs no `hooks:` at all. Not yet a live
+  regression (the committed JSON was already in sync at migration time),
+  but it will silently go stale the next time a book-data file changes
+  without someone also running `mkdocs build` first. Same treatment as
+  the slide-copier case: document in `docs/TODO.md`, leave the decision
+  to the author rather than guessing at a hook-free reimplementation.
+- **A real MicroSim page can exist on disk, fully built, and simply never
+  have been added to `nav:`** — not just a stray prompt/scratch file.
+  `chemistry` had 6 such pages (one fully built with a real screenshot).
+  Unlike a scratch file, this is reachable, working content a reader
+  would want — added all 6 to `nav:` in alphabetical position rather than
+  just flagging it, since doing so is a safe, mechanical nav fix (not new
+  content authoring).
 
 ## Batch 1 (5 repos) — 2026-12-01
 
@@ -116,3 +144,18 @@ isn't needed for every box on the checklist to be restated per repo.
 | `automating-instructional-design` | ✅ Done, live (with 1 documented gap) | Custom `setup.py`-registered plugin, social, exclude_docs | 251/251 parity. Fixed 39 leading-`/` paths, 3 missing `social: {cards: false}`, dead chapter cross-refs, a stale nav path. Flagged, not fixed: one MicroSim has no lesson page (`docs/TODO.md` added). |
 | `bethel-ai-adoption-strategy` | ⏸️ Skipped (private repo) | — | GitHub Pages needs a paid plan for private repos. Code migration was completed and pushed before this was discovered; deploy steps never run. Author chose to skip entirely for this round, along with the other 5 private repos. |
 | `bioinformatics` | ✅ Done, live | Custom `setup.py`-registered plugin, exclude_docs | 190/190 parity, zero gaps. Fixed 28 dead chapter links in `faq.md` (stale working-title slugs). |
+
+## Batch 3 (10 repos) — 2026-12-01
+
+| Repo | Status | Blockers | Notes |
+|---|---|---|---|
+| `biology` | ✅ Done, live | Full set (hooks, social, watch-bug, exclude_docs) | 298/298 parity, zero gaps — one of the cleanest full-blocker repos so far. Fixed 74 leading-`/` paths + 1 doubled repo-name. Flagged, not fixed: one sim's screenshot was never generated. |
+| `blockchain` | ✅ Done, live | None pre-existing (social previews never worked here) | 111/111 parity. Flagged, not fixed: no cover image anywhere; all 33 MicroSim screenshot images are missing on disk. |
+| `book-dashboard` | ✅ Done, live | Non-textbook React dashboard SPA; a non-social data-generation hook | 6/6 parity. Surfaced the `sync_books_manifest.py` finding above. Fixed 3 dead relative links pointing outside `docs_dir`. |
+| `book-mascots` | ✅ Done, live | None pre-existing (clean baseline, no hooks/plugin before) | 93/93 parity. Updated a stale `mkdocs gh-deploy` README section that would have misled a future reader. |
+| `business` | ✅ Done, live | Dead `hooks:` entry (already a no-op), watch-bug | 33/33 parity. Flagged, not fixed: no cover image anywhere. |
+| `calculus` | ✅ Done, live | Full set (hooks, social, watch-bug, exclude_docs) | 364/364 parity. Fixed 110 leading-`/` paths + 3 genuinely broken image paths (real files, wrong names referenced). |
+| `challenger-selling` | ✅ Done, live | Full set, pre-existing `custom_dir` (merged, not overwritten) | 178/178 parity. Fixed 52 leading-`/` paths + 1 dead link; broadened `exclude_docs` caught a previously-unexcluded scratch file. |
+| `chemistry` | ✅ Done, live | Full set (hooks, social, watch-bug, no exclude_docs) | 210/210 parity. Fixed 28 leading-`/` + 1 doubled repo-name, added 5 missing `social: {cards: false}`. Surfaced the orphaned-nav-pages finding above (6 pages added to nav). |
+| `circuits` | ✅ Done, live | Full set except hooks/plugin (social previews never worked) | 336/336 parity. Fixed 25 leading-`/` + 1 doubled repo-name + 1 invalid YAML. Surfaced the `faq.md`/`faq/index.md` path-collision finding above. |
+| `clan-macquarrie` | ✅ Done, live | None pre-existing (cleanest case — no hooks/plugin/watch, social already inactive) | 54/54 parity (55→54 after `exclude_docs`). Flagged, not fixed: no cover image; 3 pre-existing OCR'd chapter pages reference images that were never extracted. |
