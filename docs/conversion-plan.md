@@ -193,9 +193,14 @@ PRs — these are personal repos, not team codebases needing PR review).
   one pre-existing (non-Zensical) broken link: the `sims/template/`
   scaffold page referenced a placeholder `./image.png` that was never
   added; removed the dead reference rather than fabricate an asset.
-  **Not yet done:** the `overrides/main.html` social-preview mechanism —
-  added to the pilot's standard steps only after this repo was migrated,
-  so it needs a follow-up pass.
+  **Follow-up pass completed:** added `overrides/main.html`, and fixed a
+  leading-`/` bug in 5 sim pages' `image:` frontmatter that produced
+  double-slash URLs. Cover and 2 of 5 sims (the ones with real image
+  files) verified live with correct tags and `200` images. 3 of 5 sims
+  have correct `image:` frontmatter pointing at files that don't exist
+  yet (`binary-place-value`, `decimal-to-binary-stepper`,
+  `single-logic-gate`) — a real, pre-existing content gap, not fabricated
+  or fixed, flagged for the author to add real screenshots.
 - ⬜ Not started: `circuit-simulator`, `information-systems`,
   `beginning-electronics`, `cybersecurity`, `robot-faces`,
   `moving-rainbow`, `learning-micropython`, `coding-club`. Each of these
