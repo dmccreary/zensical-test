@@ -152,6 +152,40 @@ isn't needed for every box on the checklist to be restated per repo.
   repo only. **Check what a broadened glob would actually match before
   applying it everywhere, even when the pattern worked cleanly on 20+
   other repos.**
+- **Pre-existing mid-merge repos are not rare**: 3 more surfaced in
+  batches 4-5 alone (`computer-science`, `ethics-course`,
+  `economics-course`), all with the same signature — a dangling
+  `.git/MERGE_HEAD` dated around early October, live `<<<<<<<` markers
+  in 1-5 files, tens of commits diverged each way. Given how many showed
+  up in quick succession, this may be the aftermath of one earlier bulk
+  operation across several repos rather than unrelated incidents — worth
+  the author checking whether these share a common cause. Every one was
+  correctly left untouched per the existing stop condition.
+- **A third-party plugin beyond the social-preview case can be silently
+  dropped by Zensical, with a real (not cosmetic) feature loss.**
+  `fft-benchmarking` had `plugins: - graph`
+  (`mkdocs-network-graph-plugin`, a real header-button whole-site
+  network-graph viewer) — Zensical ignores all third-party plugins
+  silently: clean build, no error, but no graph button/assets either.
+  Dan's call: **this class of regression is not a blocker** — flag it in
+  `docs/TODO.md` as usual, don't chase a fix, don't hold up a batch over
+  it (the graph feature isn't critical to a site's core functionality).
+- **A third-party `exclude` plugin (glob-based scratch-file hiding, not
+  native `exclude_docs:`) also works correctly under Zensical 0.1.4** —
+  confirmed via an A/B page-count test on `ecology` (269 with it active
+  vs. 276 without, all 7 scratch files correctly absent either way). Left
+  as-is; no conversion to native `exclude_docs:` needed.
+- **A new iframe-rewrite gotcha variant**: the already-documented
+  "MkDocs doesn't rewrite relative `<iframe src>` paths, Zensical does"
+  bug isn't limited to true top-level pages. `english-language-arts` had
+  a flat (non-`index.md`) file nested below the docs root with one
+  redundant `../` baked into its iframe path — MkDocs' lack of rewriting
+  happened to render it correctly anyway (masking the bug), but
+  Zensical's rewrite would have added yet another level on top,
+  producing a broken URL in production. Confirmed via side-by-side
+  rebuilds plus RFC 3986 URL-resolution math before fixing — the fix also
+  happened to be exactly what `mkdocs build --strict`'s own "did you
+  mean" suggestion already pointed at.
 
 ## Batch 1 (5 repos) — 2026-12-01
 
@@ -207,3 +241,18 @@ isn't needed for every box on the checklist to be restated per repo.
 | `dgx-eval` | ✅ Done, live | Full set (hooks, watch-bug, exclude_docs) | 284/284 parity. Deploy race persisted across repeated reruns on one run; fixed by triggering a fresh run via an empty commit. |
 | `digital-citizenship` | ✅ Done, live | Full set, pre-existing `custom_dir` (merged) | 122/122 parity, zero gaps — cleanest full-blocker repo this batch. Deliberately skipped one fleet-standard `exclude_docs` glob that would have deleted real content; created a nav-referenced page that never existed on disk. |
 | `dmccreary` | ✅ Done, live | None pre-existing (no hooks/plugin/social) | 22/22 parity. Fixed a case-sensitivity bug (`stem.md`/`STEM.md`) that macOS hid but Linux CI would have exposed. Flagged, not fixed: no cover image anywhere. |
+
+## Batch 5 (10 repos) — 2026-12-01
+
+| Repo | Status | Blockers | Notes |
+|---|---|---|---|
+| `ecology` | ✅ Done, live | Full set (hooks, social, exclude_docs) | 269/269 parity, zero pre-existing bugs found — cleanest repo in the fleet so far. Third-party `exclude` plugin confirmed working correctly under Zensical (A/B tested). |
+| `economics-course` | ⚠️ **Blocked — needs your decision** | Pre-existing, unrelated unresolved `git merge` | Nothing touched. Same dangling-October-merge signature as `computer-science`/`ethics-course`. |
+| `eight-hour-entrepreneur` | ✅ Done, live | Full set (hooks, watch-bug, exclude_docs) | 115/115 parity, zero missing images — one of the cleanest full-blocker repos in the fleet. |
+| `english-language-arts` | ✅ Done, live | Social plugin active; social previews never worked here | 123/123 parity. New iframe-rewrite gotcha variant found and fixed (see findings above). |
+| `ethics-course` | ⚠️ **Blocked — needs your decision** | Pre-existing, unrelated unresolved `git merge` | Nothing touched. Same dangling-October-merge signature as `computer-science`/`economics-course`. |
+| `fft-benchmarking` | ✅ Done, live (with documented gaps) | Full set, third-party `graph` plugin | 304/304 parity. Surfaced the silently-dropped-third-party-plugin finding above (not a blocker per Dan). Neither builder passes strict mode clean (genuine pre-existing out-of-docs-dir links). |
+| `fluid-power-systems` | ✅ Done, live | Full set (hooks, social, exclude_docs) | 42/42 parity. Converted cover from `.jpg` to `.png` for the basename check; fixed a dead nav entry. |
+| `food-science` | ✅ Done, live (with documented gap) | Full set (hooks, exclude_docs) | 144/144 parity. Single-rooted content gap: 12 story pages reference cover/panel images never generated, flagged in `docs/TODO.md`. |
+| `forensic-science` | ✅ Done, live | Full set (hooks, exclude_docs) | 225/225 parity. Several pre-existing dead-link fixes; zero missing images. |
+| `functions` | ✅ Done, live (with documented gap) | Full set (hooks, exclude_docs) | 122/122 parity. Added an orphaned reference page to nav; one genuine pre-existing anchor gap left documented. |
