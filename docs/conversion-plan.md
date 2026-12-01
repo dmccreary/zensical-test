@@ -315,3 +315,38 @@ PRs — these are personal repos, not team codebases needing PR review).
   that had been accidentally committed despite being gitignored.
   291/291 parity; `bk-check-social-cover` passes; a real story page
   confirmed correct.
+- ✅ **Done — `moving-rainbow`** (2026-12-01): default branch is
+  `master`, not `main` — Actions workflow trigger adjusted accordingly.
+  First repo where `custom_dir` was already named something other than
+  `overrides` (`theme`) — added `main.html` into the existing directory
+  rather than introduce a second, conflicting one. First repo with a
+  `watch:` block genuinely worth keeping (watches `src/kits/*` source
+  directories outside `docs/`, not just `docs`/`mkdocs.yml`). Real
+  `docs/stories/` content confirmed working; `docs/posters/` turned out
+  to be only an empty listing page, no individual posters yet — Part A's
+  survey was premature on this one point.
+  **`exclude_docs:` didn't exist at all** (a new gap variant, not stale
+  paths — just entirely absent) despite real scratch files on disk; added
+  it. Broadened the glob to `**/*image-prompt*.md` (substring, not
+  prefix-only) after finding `mascot-image-prompts.md`, which the
+  prefix-only glob missed — **update the standard glob list
+  fleet-wide to `**/*image-prompt*.md` / `**/*cover-prompt*.md`
+  (substring match) from here on**, not the prefix-anchored version used
+  in books 1-7. Excluded one stale, unlinked auto-generated report
+  (`chapter-metrics.md`, cross-referencing a chapter structure that no
+  longer exists) rather than hand-patch 4 dead cross-references in it.
+  5 pages (not the usual 2) were missing `social: {cards: false}`; one
+  had `image:` pointing at a `.html` file instead of a real image —
+  removed that broken frontmatter entirely rather than invent an asset.
+  **New finding: `mkdocs build --strict` has false positives** on
+  markdown images using `pymdownx.attr_list` syntax one level into a
+  `use_directory_urls`-expanded path — verified empirically (actual
+  rendered path resolves, target file exists) on 8 warnings across 2
+  pages; Zensical's own build has no such bug. Left as documented, not
+  "fixed." Also 4 genuine pre-existing content gaps (1 missing image, 3
+  missing `.py` source files) left flagged, not fabricated. Created 2
+  missing nav targets mechanically (a "List of Sign Kits" listing and an
+  honest one-line placeholder for a completely empty kit directory).
+  364/364 `zensical`/non-strict-`mkdocs` parity; `mkdocs build --strict`
+  does **not** pass clean here, for the documented pre-existing reasons
+  above — the first repo in the pilot where that's true.
