@@ -297,6 +297,36 @@ isn't needed for every box on the checklist to be restated per repo.
   the live site's social tags looked wrong post-deploy. **Verify a
   commit's actual contents (`git show --stat`) after staging with
   multiple paths, don't just trust a clean `git status`.**
+- **A fourth-social-override-mechanism editable pip install pointing at
+  `economics-course`'s plugin file (first seen in `geometry-course`) is
+  not a one-off — it's a shared dev-environment install across at least
+  3 more repos** (`learning-linux`, `linear-algebra`, and others likely
+  to surface). Each was migrated the same way regardless (port the
+  actually-running logic to `overrides/main.html`), so `economics-course`
+  being blocked doesn't block these — but once it's unblocked, check
+  whether its own `plugins/social_override.py` needs anything, since
+  other repos' now-defunct editable installs still point at it.
+- **A repo's own GitHub Actions workflow can be targeting an abandoned
+  branch.** `learning-python` had a stale `.github/workflows/main.yml`
+  still triggering on `master`, which was 97 commits behind `main` and
+  effectively dead — replaced with the standard `main`-triggered
+  workflow rather than leaving two side by side.
+- **A second `hooks:` entry can regenerate legacy-URL redirect pages,
+  not just a dependent data file** — a further variant of the
+  "non-social hook" pattern. `microsims`'s `legacy_sims_redirects.py`
+  wrote 232 redirect pages (old `/sims/<name>/` bookmarks/iframes) as a
+  post-build step; Zensical runs no hooks at all, so this is a confirmed
+  live regression on cutover (232 old URLs now 404). Flagged in
+  `docs/TODO.md`, not reimplemented — same "flag, don't guess" rule as
+  the slide-copier and book-data-manifest hook cases.
+- **Unused, inert `og:image:`/`twitter:image:` frontmatter keys can be
+  baked into a shared content-generation skill's own template**, not
+  just a one-off editorial leftover. `mediterranean-travels` has them on
+  every story page (with the same leading-slash bug as the real
+  `image:` key), inherited from the `book-media-generator` skill's story
+  template — nothing in any repo's migration ever reads those keys, so
+  they're harmless, but a skill-template fix would clean this up across
+  every repo that uses that generator, not just this one.
 
 ## Batch 1 (5 repos) — 2026-12-01
 
@@ -400,3 +430,20 @@ isn't needed for every box on the checklist to be restated per repo.
 | `it-management-graph` | ✅ Done, live | Hooks-based social override | 199/199 parity, zero gaps. Surfaced the mirror-case iframe-rewrite finding above. |
 | `lambda-graph-visualization` | ✅ Done, live (with documented gaps) | None pre-existing (social previews never worked here) | 22/22 parity. Untracked a 77-file `.cache/` dir; surfaced the "`site/` committed to `main`" finding above. |
 | `learning-graphs` | ✅ Done, live | Hooks-based social override | 412/412 parity, zero gaps. Confirmed the mirror-case iframe-rewrite bug a second time, verified via real URL resolution. |
+
+## Batch 8 (10 repos) — 2026-12-01
+
+**10/10 live, zero blockers — second clean batch in a row.**
+
+| Repo | Status | Blockers | Notes |
+|---|---|---|---|
+| `learning-linux` | ✅ Done, live | Cross-repo editable pip install pointing at `economics-course` | 118/118 parity. Second confirmed instance of that mechanism — part of a real cluster, not a one-off. |
+| `learning-python` | ✅ Done, live | Hooks-based social override | 369/369 parity. Found and replaced a stale GitHub Actions workflow still triggering on an abandoned `master` branch. Cleaned up a committed Jupyter checkpoint cache. |
+| `learning-record-store` | ✅ Done, live (with documented gaps) | Hooks-based social override | 369/369 parity. Fixed 3 invalid-YAML titles that were cascading into ~60 false "page does not exist" warnings. |
+| `learning-sciences` | ✅ Done, live (with documented gaps) | Hooks-based social override | 199/199 parity. Removed a stale, dead duplicate `site_url` line pointing at a wrong org/repo (masked by YAML last-key-wins). Another `glightbox` instance, flagged not fixed. |
+| `linear-algebra` | ✅ Done, live | Cross-repo editable pip install pointing at `economics-course` | 309/309 parity. Third confirmed instance of that cluster. |
+| `macos-screen-grab` | ✅ Done, live | Hooks-based social override | 139/139 parity, clean full-blocker case despite the misleading repo name (actually a full 15-chapter textbook). |
+| `marketing` | ✅ Done, live | None (early-stage scaffold, no content yet) | 11/11 parity. First-ever Pages setup for this repo (created fresh via `gh api POST`, not a legacy→workflow switch). |
+| `mccreary-heritage` | ✅ Done, live (with documented gaps) | Custom `setup.py`-registered plugin | 79/79 parity. Converted cover `.jpg`→`.png`. Noted but out of scope: 27 pre-existing `site/` build-output files committed despite being gitignored. |
+| `mediterranean-travels` | ✅ Done, live (with documented gaps) | Hooks-based social override | 295/295 parity. Confirmed the mirror-case iframe-rewrite bug again; surfaced the inert-skill-template-frontmatter-keys finding above. |
+| `microsims` | ✅ Done, live (with documented gaps) | Hooks-based social override + a second, non-social `hooks:` entry | 534/534 real content pages match. Surfaced the 232-redirect-page regression finding above — the largest confirmed live regression in the fleet so far by page count. |
