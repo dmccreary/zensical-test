@@ -384,3 +384,50 @@ PRs — these are personal repos, not team codebases needing PR review).
   work lost on either side. 469/469 `zensical`/non-strict-`mkdocs`
   parity after the rebase; `mkdocs build --strict` has the one documented
   pre-existing gap (the unillustrated story) and nothing else.
+- ✅ **Done — `coding-club`** (2026-12-01): the last repo, and the
+  largest (627 pages). Second real self-referencing `watch:` bug case
+  (removed the whole block, as always). `social: {cards: false}` was
+  missing from essentially the entire book (189 of 211 `image:`-bearing
+  pages) — fixed with a small Python script rather than by hand, then
+  re-verified with real YAML parsing (not the book-7 grep). That bulk
+  edit surfaced 2 pre-existing, unrelated invalid-YAML files:
+  `title: "1.2" Smartwatch Kit"` — an unescaped literal `"` (inch mark)
+  inside a double-quoted string, terminating it early. **A third
+  invalid-frontmatter pattern for the checklist**: switch to single
+  quotes rather than escaping, when a title/description itself contains
+  a double quote. Fixed 24 leading-`/` entries, one stacked with the
+  doubled-repo-name bug on the same line. 1 real missing image file
+  (the same `sims/index-screen-image.png` pattern seen in 3 other
+  repos). **The only repo in the pilot besides the template to pass
+  626/626 on both `zensical build -s` and `mkdocs build --strict` with
+  zero caveats.**
+
+### Pilot complete: 10/10 repos migrated, verified live, and documented.
+
+All ten repos listed in Part A are done. Every bug class found along the
+way is now folded into the Part B/C checklists above for use on the
+wider 151-repo fleet, not just this batch:
+- Doubled-repo-name and leading-`/` bugs in `image:` frontmatter
+  (sometimes combined on one line).
+- `exclude_docs:` written as a literal per-file list (or missing
+  entirely) instead of globs — and the glob itself needs to be
+  substring-match (`**/*image-prompt*.md`), not prefix-anchored.
+- The `social` plugin, when active, needs `social: {cards: false}`
+  frontmatter on every page with `image:`, or it silently double-emits
+  `og:image` tags.
+- Invalid YAML frontmatter: an unquoted colon, or an unescaped literal
+  `"` inside a double-quoted string — both tolerated by MkDocs' lenient
+  parser, both hard failures under Zensical's strict one, and both
+  cascade into unrelated "page does not exist" errors on every page that
+  links to the one that failed to parse. Verify with real YAML parsing
+  (`python3 -c "import yaml; ..."`), not grep.
+- `mkdocs build --strict` itself has a false-positive class (attr_list
+  images one level into a `use_directory_urls` path) — verify
+  empirically (does the rendered path resolve? does the target file
+  exist?) before trusting either builder's checker as gospel.
+- Tracked `.DS_Store` files, usually already gitignored but never
+  removed from the index.
+- Always `git stash push -u` before touching a repo with pre-existing
+  uncommitted work, and check for a mid-session upstream push
+  (`git fetch` + file-overlap check) before the final `git push` —
+  never force-push.
