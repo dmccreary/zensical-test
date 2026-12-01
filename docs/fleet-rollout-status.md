@@ -327,6 +327,24 @@ isn't needed for every box on the checklist to be restated per repo.
   template — nothing in any repo's migration ever reads those keys, so
   they're harmless, but a skill-template fix would clean this up across
   every repo that uses that generator, not just this one.
+- **The `economics-course`-pointing cross-repo editable-pip-install
+  cluster is now confirmed in a 4th repo** (`organizational-analytics`,
+  after `geometry-course`, `learning-linux`, `linear-algebra`) — clearly
+  a shared local dev-environment install, not coincidence.
+- **A stray `<br/>` tag can get injected mid-URL inside an `<iframe
+  src>` or its "Run Fullscreen" link**, breaking the embed under both
+  builders equally — a genuine pre-existing content bug unrelated to
+  Zensical, found via the iframe spot-check rather than any build
+  warning (`moss`, 28 occurrences across 14 MicroSims).
+- **A git conflict can involve many MicroSim directories at once, not
+  just one file.** `personal-finance` had 43 add/add conflicts across
+  21 sim directories plus `learning-graph/book-metrics.json` — patch-id
+  comparison showed two independent generator runs had picked the same
+  sim slugs with different generated content. Confirmed via `git
+  merge-tree --write-tree` rather than guessed at from the diff stat;
+  correctly left every conflicting file untouched and the migration
+  committed locally, not pushed. **Needs the author's own decision on
+  which version of each of the 21 sims to keep.**
 
 ## Batch 1 (5 repos) — 2026-12-01
 
@@ -447,3 +465,20 @@ isn't needed for every box on the checklist to be restated per repo.
 | `mccreary-heritage` | ✅ Done, live (with documented gaps) | Custom `setup.py`-registered plugin | 79/79 parity. Converted cover `.jpg`→`.png`. Noted but out of scope: 27 pre-existing `site/` build-output files committed despite being gitignored. |
 | `mediterranean-travels` | ✅ Done, live (with documented gaps) | Hooks-based social override | 295/295 parity. Confirmed the mirror-case iframe-rewrite bug again; surfaced the inert-skill-template-frontmatter-keys finding above. |
 | `microsims` | ✅ Done, live (with documented gaps) | Hooks-based social override + a second, non-social `hooks:` entry | 534/534 real content pages match. Surfaced the 232-redirect-page regression finding above — the largest confirmed live regression in the fleet so far by page count. |
+
+## Batch 9 (10 repos) — 2026-12-01
+
+**8 live, 1 blocked, 1 skipped per Dan's explicit request.** `mkdocs-template` and `native-american-crime-novels` were skipped before dispatch, also per Dan's request.
+
+| Repo | Status | Blockers | Notes |
+|---|---|---|---|
+| `mini-mba-for-startups` | ✅ Done, live | None pre-existing (social-preview hook was already inert in production — `social` plugin was commented out) | 33/33 parity. First-ever GitHub Actions Pages setup for this repo. |
+| `modeling-healthcare-data` | ✅ Done, live (with documented gaps) | None pre-existing (social previews never worked here) | 427/427 parity. Fixed 120 leading-`/` image paths, 9 dead links from a chapter renumbering (12→29 chapters). |
+| `moss` | ✅ Done, live (with documented gaps) | None pre-existing (social previews never worked here) | 132/132 parity. Found and fixed a genuine content bug unrelated to Zensical (see the stray `<br/>` finding above). |
+| `networking` | ✅ Done, live | None pre-existing (clean baseline) | 120/120 parity. Added 5 fully-written chapter quiz pages never linked from anywhere; excluded a leaking `TODO/` directory of screenshot-capture JSON files. |
+| `oer-evaluator` | ✅ Done, live | Hooks-based social override | 210/210 parity, clean case — already had a partial `overrides/main.html` (comments footer) from a prior setup, just missing the social-preview block. |
+| `open-study-buddy` | ✅ Done, live | Hooks-based social override | 164/164 parity, zero diff between builders. Broadened `exclude_docs` caught a real unlinked scratch file the old prefix-anchored pattern had missed. |
+| `organizational-analytics` | ✅ Done, live (with documented gap) | Cross-repo editable pip install pointing at `economics-course` | 237/237 parity. Fourth confirmed instance of that cluster (see finding above). Correctly avoided the standard `exclude_docs` broadening since this repo genuinely nav-links scratch-named real content (the `digital-citizenship` gotcha, confirmed again). |
+| `p5-textbook` | ✅ Done, live (with documented gaps) | Hooks-based social override | 256/256 parity. Fixed a missing-path-prefix image bug; another `glightbox` instance flagged. |
+| `personal-finance` | ⚠️ **Blocked — needs your decision** | 43 add/add conflicts across 21 MicroSim directories (two generator runs, same slugs) | Migration done, committed locally (`2ef4443`), not pushed. See the multi-directory-conflict finding above. |
+| `power-generation-and-distribution` | ⏸️ Skipped (Dan's explicit request, mid-dispatch) | — | Agent was stopped before making any changes — confirmed clean working tree, no stash, no unpushed commits. |
