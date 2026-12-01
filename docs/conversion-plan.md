@@ -68,10 +68,15 @@ For each repo, in order:
 5. **Diff templated output** — grep `og:`/`twitter:` meta tags out of both
    builds' `index.html`, diff them. This is the real check for every repo
    using the hooks-driven social-preview pattern.
-6. **Replace `hooks:` with an `overrides/main.html`** theme override
-   (copy the pattern this repo uses) for every repo in the "hooks" column
-   above — delete the old `hooks/`-based script only after the diff in
-   step 5 comes back clean.
+6. **Add (or replace `hooks:` with) an `overrides/main.html`** theme
+   override (copy the pattern this repo uses) in *every* repo, not just
+   the ones with existing `hooks:` — books 1 and 2 had no hooks at all and
+   still had zero working `og:image`/`twitter:image` tags, so "no hooks"
+   does not mean "social previews already work." Delete any old
+   `hooks/`-based script only after the diff in step 5 comes back clean.
+   Confirm the resulting absolute image URL is not doubled (`site_url`
+   already includes the repo name — a page's `image:` frontmatter must be
+   relative to `docs/`, not repeat the repo name).
 7. **Replace `mkdocs gh-deploy` with GitHub Actions** — copy this repo's
    `.github/workflows/docs.yml`, enable Pages-from-Actions
    (`gh api -X POST repos/OWNER/REPO/pages -f build_type=workflow`) before
@@ -111,12 +116,34 @@ than a file in the diff.
 4. **`exclude_docs` check** (repos #3–10): confirm the excluded scratch
    files (the `TODO.md`/`image-prompt*.md` pattern) are absent from the
    built `site/`.
-5. **CI check:** after pushing, the Pages-from-Actions workflow run must
+5. **Social preview images (critical — test per content type, not just
+   per repo):** maintaining correct `og:image`/`twitter:image` tags for
+   the **cover page, MicroSims, stories, and posters** is a critical
+   feature on its own, not a side effect of the hooks→override migration.
+   For each content type present in the repo:
+   - The page's `image:` frontmatter resolves to a URL that is not doubled
+     (`https://dmccreary.github.io/<repo>/<repo>/...` is the bug — found
+     and fixed in book 1's own `sims/template/` scaffold frontmatter).
+   - The referenced image file actually exists in the built `site/`
+     *and* returns `200` once deployed — a frontmatter path pointing at a
+     real file is not the same as the image being live.
+   - Cover: `docs/index.md`'s `image:` frontmatter, tested on every repo.
+   - MicroSims: at least one real (non-stub) sim page's `image:`
+     frontmatter, tested on every repo that has one.
+   - Stories / Posters: only `robot-faces`, `moving-rainbow`, and
+     `learning-micropython` have real `docs/stories/`/`docs/posters/`
+     content among these 10 — test those three for real, and treat the
+     scaffold `stories/template/`, `posters/template/` pages added to
+     `intelligent-book-template` (book 1) as the documented convention
+     every other repo should follow, not a live-tested instance (same
+     status as `sims/template/` already was).
+6. **CI check:** after pushing, the Pages-from-Actions workflow run must
    go green, then the deployed Pages preview URL must return `200`.
-6. **One real visual pass per repo:** homepage, one chapter with
-   MicroSims, and (if present) glossary/FAQ — not just HTTP status checks.
+7. **One real visual pass per repo:** homepage, one chapter with
+   MicroSims, and (if present) a story/poster/glossary/FAQ — not just HTTP
+   status checks.
 
-Steps 1–4 are candidates for one reusable `scripts/check-zensical-parity.sh`
+Steps 1–5 are candidates for one reusable `scripts/check-zensical-parity.sh`
 script that any repo being migrated — in this pilot or a later, wider
 rollout — can run as an objective pass/fail gate before flipping its CI
 workflow over to `zensical build`.
@@ -132,12 +159,33 @@ PRs — these are personal repos, not team codebases needing PR review).
   classic` added, `hooks/mkdocs_serve_warning.py` added,
   `.github/workflows/docs.yml` added, GitHub Pages source switched to
   "GitHub Actions," deploy verified green and live site spot-checked.
+  Social preview images (a critical feature on their own — see Part C
+  item 5) did not work at all before this migration: no `overrides/`,
+  the `social` plugin commented out, zero `og:image`/`twitter:image` tags
+  anywhere. Built `overrides/main.html` (ported from this repo), wired
+  `theme.custom_dir: overrides`, gave the cover page (`docs/index.md`)
+  real `image:` frontmatter pointing at the existing `img/cover.jpg`
+  (verified live, `200`), and added `docs/stories/template/` and
+  `docs/posters/template/` scaffold pages — mirroring the existing
+  `docs/sims/template/` pattern — so the template now documents the
+  correct `image:` convention for all four content types (cover,
+  MicroSim, story, poster) for every future book cloned from it. Also
+  caught and fixed a real bug while wiring this up: the `sims/template/`
+  scaffold's placeholder `image:` path doubled the repo name
+  (`intelligent-book-template/sims/...` on top of `site_url` already
+  containing it), which would have produced a broken image URL in any
+  book that copied the placeholder literally.
 - ✅ **Done — `digital-electronics`** (2026-12-01): zero-blocker case
   confirmed clean at 96 pages (vs. 27 for the template). Same `variant:
   classic` / hook / Actions-workflow / Pages-switch treatment. Also fixed
   one pre-existing (non-Zensical) broken link: the `sims/template/`
   scaffold page referenced a placeholder `./image.png` that was never
   added; removed the dead reference rather than fabricate an asset.
+  **Not yet done:** the `overrides/main.html` social-preview mechanism —
+  added to the pilot's standard steps only after this repo was migrated,
+  so it needs a follow-up pass.
 - ⬜ Not started: `circuit-simulator`, `information-systems`,
   `beginning-electronics`, `cybersecurity`, `robot-faces`,
-  `moving-rainbow`, `learning-micropython`, `coding-club`.
+  `moving-rainbow`, `learning-micropython`, `coding-club`. Each of these
+  now gets the `overrides/main.html` social-preview step as a standard
+  part of the runbook (Part B item 6), not a follow-up.
