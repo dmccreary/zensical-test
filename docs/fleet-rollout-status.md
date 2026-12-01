@@ -119,6 +119,39 @@ isn't needed for every box on the checklist to be restated per repo.
   would want — added all 6 to `nav:` in alphabetical position rather than
   just flagging it, since doing so is a safe, mechanical nav fix (not new
   content authoring).
+- **A repo can be stuck mid an unresolved `git merge` before a migration
+  subagent even starts** — a step further than the already-documented
+  "real git divergence blocks the push" case (`atam`). `computer-science`
+  had live `<<<<<<<` conflict markers in 5 files and a dangling
+  `.git/MERGE_HEAD` from months earlier. The subagent correctly treated
+  this as the existing stop condition applied preemptively: it did not
+  `git stash` (unsafe on a conflicted merge), did not `git merge --abort`
+  (would discard already-staged new content), and touched nothing at all
+  — not even the mkdocs.yml inventory step. **Check `git status --short -b`
+  for `UU`/`AA` conflict markers, not just ahead/behind counts, before
+  assuming a repo is in a stash-and-proceed state.**
+- **A missing `sims/<id>/` path prefix is a distinct `image:` frontmatter
+  bug from the already-documented leading-`/` and doubled-repo-name
+  cases** — `conversational-ai` had 45 pages where `image:` was a bare
+  filename (`rag-microsim.png`) with no path at all, resolving to a
+  nonexistent site-root URL under both the old plugin and the new
+  override. Same audit step, one more pattern to check for.
+- **The `faq.md`/`faq/index.md`-style output-path collision (see above)
+  has a second valid fix**: rename one file (`circuits`), *or* exclude
+  one of the two from the site build via `exclude_docs` while keeping it
+  in the repo, when the colliding file is real non-site content someone
+  still wants (`clocks-and-watches` had a kit's GitHub-browsing
+  `README.md` collide with its real `index.md` page — excluded the
+  README from the build rather than deleting or renaming it).
+- **Don't broaden `exclude_docs` globs blindly** — `digital-citizenship`
+  has a genuine, nav-linked page at `docs/prompts/cover-prompt.md` (the
+  AI image prompt for the cover, shown to readers) that would have been
+  silently deleted from the build by the fleet-standard
+  `**/*cover-prompt*.md` glob used in every other repo. The subagent
+  caught this before applying it and left that one pattern out for this
+  repo only. **Check what a broadened glob would actually match before
+  applying it everywhere, even when the pattern worked cleanly on 20+
+  other repos.**
 
 ## Batch 1 (5 repos) — 2026-12-01
 
@@ -159,3 +192,18 @@ isn't needed for every box on the checklist to be restated per repo.
 | `chemistry` | ✅ Done, live | Full set (hooks, social, watch-bug, no exclude_docs) | 210/210 parity. Fixed 28 leading-`/` + 1 doubled repo-name, added 5 missing `social: {cards: false}`. Surfaced the orphaned-nav-pages finding above (6 pages added to nav). |
 | `circuits` | ✅ Done, live | Full set except hooks/plugin (social previews never worked) | 336/336 parity. Fixed 25 leading-`/` + 1 doubled repo-name + 1 invalid YAML. Surfaced the `faq.md`/`faq/index.md` path-collision finding above. |
 | `clan-macquarrie` | ✅ Done, live | None pre-existing (cleanest case — no hooks/plugin/watch, social already inactive) | 54/54 parity (55→54 after `exclude_docs`). Flagged, not fixed: no cover image; 3 pre-existing OCR'd chapter pages reference images that were never extracted. |
+
+## Batch 4 (10 repos) — 2026-12-01
+
+| Repo | Status | Blockers | Notes |
+|---|---|---|---|
+| `clocks-and-watches` | ✅ Done, live | Full set, pre-existing `custom_dir` (named `custom-theme`, merged) | 467/467 parity. Fixed 74 leading-`/` + 11 invalid-YAML files. Hit the output-path-collision class (README vs. index.md) — resolved by excluding the README from the build. |
+| `computer-science` | ⚠️ **Blocked — needs your decision** | Pre-existing, unrelated unresolved `git merge` (5 files with live conflict markers, 63 commits diverged) | Nothing touched — the subagent correctly stopped before the migration inventory step even began. See new finding above. Needs you to finish that merge yourself first. |
+| `context-graph` | ✅ Done, live (with documented gap) | Full set (hooks, social, watch-bug, exclude_docs) | 209/209 parity. `zensical build -s` fails only on 20 genuine pre-existing anchor-id gaps (non-blocking under `--strict`). Updated a stale README deploy section. |
+| `control-systems` | ✅ Done, live (with documented gap) | None pre-existing (social plugin already inactive) | 78/78 parity. Largest content gap in the fleet so far: 86 of 90 iframe-embedded MicroSims referenced in chapters were never built — pre-existing, out of scope, flagged in `docs/TODO.md`. |
+| `conversational-ai` | ✅ Done, live | Custom `setup.py`-registered plugin, social | 175/175 parity. New path-bug variant: 45 images missing their `sims/<id>/` prefix entirely. Added 3 built-but-unwired sims to nav. |
+| `data-science-course` | ✅ Done, live | Custom `setup.py`-registered plugin, social, exclude_docs | 244/244 parity. Extensive pre-existing link-rot cleanup (renamed/renumbered chapters, typo'd filenames); 9 orphaned pages added to nav. |
+| `deep-learning-course` | ✅ Done, live | Social plugin active; social previews never worked here | 75/75 parity. Wired 3 unused on-disk images into frontmatter for the first time; 3 orphaned pages added to nav. |
+| `dgx-eval` | ✅ Done, live | Full set (hooks, watch-bug, exclude_docs) | 284/284 parity. Deploy race persisted across repeated reruns on one run; fixed by triggering a fresh run via an empty commit. |
+| `digital-citizenship` | ✅ Done, live | Full set, pre-existing `custom_dir` (merged) | 122/122 parity, zero gaps — cleanest full-blocker repo this batch. Deliberately skipped one fleet-standard `exclude_docs` glob that would have deleted real content; created a nav-referenced page that never existed on disk. |
+| `dmccreary` | ✅ Done, live | None pre-existing (no hooks/plugin/social) | 22/22 parity. Fixed a case-sensitivity bug (`stem.md`/`STEM.md`) that macOS hid but Linux CI would have exposed. Flagged, not fixed: no cover image anywhere. |
