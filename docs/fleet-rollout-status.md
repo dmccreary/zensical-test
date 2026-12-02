@@ -387,6 +387,42 @@ isn't needed for every box on the checklist to be restated per repo.
   36 of 40** (`psychology`) — same class as `control-systems`'s 86-of-90
   gap, now confirmed twice at this scale. Worth treating as a recurring,
   not isolated, content-pipeline issue across the fleet.
+- **A duplicate `theme.features:` key in `mkdocs.yml` can silently
+  discard most of a book's intended feature list** — YAML's last-key-wins
+  rule kept only the second (smaller) list active on both builders the
+  whole time (`spectrum-analyzer`). Worth a quick duplicate-key scan on
+  any repo's `mkdocs.yml`, not just a frontmatter concern.
+- **An iframe/image can already be broken under plain MkDocs and get
+  fixed for free by Zensical's own rewrite** — the reverse direction of
+  the usual gotcha, now confirmed twice (`spectrum-analyzer`,
+  `search-microsims`). Verify with real URL resolution before "fixing"
+  a path that looks wrong; it may already be correct for the builder
+  that matters.
+- **The admonition-image double-`../` bug (first found in
+  `raspberry-pi-stem`) isn't always a real break** — on
+  `science-of-the-built-environment` the extra path segment was just a
+  harmless `.` that still resolved to the identical URL. Confirm with
+  `urllib.parse.urljoin` before treating every instance as broken.
+- **The pre-`navigation.tabs` MkDocs-material setting is
+  `theme.feature.tabs: true`, not just the key the house rule already
+  bans** — found and removed per the standing rule in a book's `mkdocs.yml`
+  (`scratch`). Check for this older spelling too, not just
+  `navigation.tabs`.
+- **MkDocs only rewrites relative paths in markdown-syntax images; Zensical
+  rewrites both markdown images and raw `<img>` tags** — a mechanism
+  difference that matters when fixing admonition-nested images
+  (`scratch`): prioritize correctness for Zensical, since it's the actual
+  deploy builder, even if the fix makes the MkDocs-served preview look
+  one level off.
+- **The `glightbox` plugin's drop-in compatibility layer can also inject
+  an extra `../` on flat-page images**, a narrower variant of the
+  admonition-image bug tied specifically to glightbox's own markup
+  rather than the admonition block itself (`scratch-textbook`).
+- **A misplaced top-level `analytics:` key (should be nested under
+  `extra:`) can silently kill Google Analytics tracking** on both
+  builders — unrelated to Zensical, but surfaced during a migration audit
+  (`signal-processing`). Worth a quick structural check of `mkdocs.yml`
+  alongside the usual frontmatter/image audits.
 
 ## Batch 1 (5 repos) — 2026-12-01
 
@@ -540,4 +576,21 @@ isn't needed for every box on the checklist to be restated per repo.
 | `reading-for-kindergarten` | ✅ Done, live | Custom `setup.py`-registered plugin | 89/89 parity. Cover `.jpg`→`.png`, untracked an accidentally-committed `.cache/` dir. |
 | `right-database` | ✅ Done, live | Hooks-based social override | 83/83 parity. Added 5 fully-built MicroSim pages to nav; untracked a 15MB accidentally-committed `.cache/` dir. |
 | `robot-arm` | ✅ Done, live | Hooks-based social override | 234/234 parity, unusually clean (zero missing images across all content types). Surfaced the `page.is_homepage` finding above. |
+
+## Batch 11 (10 repos) — 2026-12-02
+
+**9 live, 1 blocked.**
+
+| Repo | Status | Blockers | Notes |
+|---|---|---|---|
+| `robot-day` | ✅ Done, live | None pre-existing (social previews never worked here) | 61/61 parity. Found the `social` plugin's Cairo card auto-generation may now work under Zensical 0.1.4, contradicting `AGENTS.md`'s "not implemented" note — worth a closer look, may be config-specific. |
+| `science-of-the-built-environment` | ✅ Done, live (with documented gap) | Hooks-based social override | 362/362 parity, zero missing images. Confirmed the admonition-image bug can be a harmless no-op, not always a real break. Another `glightbox` instance. |
+| `scratch` | ✅ Done, live (with documented gap) | None pre-existing (pre-existing `theme.custom_dir`, merged) | 56/56 parity. Found and removed `theme.feature.tabs: true` per the house navigation-tabs rule. Fixed a propagated directory-rename affecting 10 links. |
+| `scratch-textbook` | ✅ Done, live (with documented gaps) | Hooks-based social override | 65/65 parity. Moved a misplaced generator-log page leaking a local file path into built HTML. Caught the git-add silent-staging bug itself before committing. |
+| `search-microsims` | ✅ Done, live | None pre-existing (social plugin was inactive) | 201/201 parity, zero warnings. Confirmed the reverse iframe-fixed-for-free pattern a second time. |
+| `semiconductor-physics-course` | ✅ Done, live | None pre-existing (social plugin inactive) | 111/111 parity. Wired 13 MicroSims that had real screenshots but zero `image:` frontmatter at all. |
+| `signal-processing` | ✅ Done, live (with documented gaps) | Hooks-based social override | 285/285 parity. Found the misplaced `analytics:` key finding above. Exhaustively audited all 671 relative iframe/img paths in the built site, found and fixed 16 double-compensation occurrences across 3 pages. |
+| `spectrum-analyzer` | ✅ Done, live (with documented gap) | None pre-existing (social previews never worked here) | 47/47 parity. Surfaced the duplicate-`theme.features` finding above and the reverse iframe-fixed-for-free pattern (first instance). |
+| `statistics-course` | ✅ Done, live (with documented gap) | Cross-repo editable pip install pointing at `economics-course` | 325/325 parity. 6th confirmed instance of that cluster. Caught a real live regression via post-deploy spot-check (iframe + 7 admonition images double-compensated) and shipped a second fix commit. |
+| `stem-classroom-admin` | ⚠️ **Blocked — needs your decision** | Dangling two-month-old `MERGE_HEAD`, live AA conflict in `book-metrics.json` | Nothing touched — same signature as `atam`/`computer-science`/`ethics-course`/`economics-course`. |
 | `power-generation-and-distribution` | ⏸️ Skipped (Dan's explicit request, mid-dispatch) | — | Agent was stopped before making any changes — confirmed clean working tree, no stash, no unpushed commits. |
