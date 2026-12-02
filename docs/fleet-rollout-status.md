@@ -710,3 +710,26 @@ Also fixed: 104 leading-slash `image:`/`og:image:`/`twitter:image:` frontmatter 
 **New operational finding**: the auto-commit Stop hook's companion PostToolUse tracker only records files edited via the Edit/Write/MultiEdit tools, not Bash. The first commit here captured only 10 of 116 changed files for exactly this reason. Fixed by writing `.claude-pending-files.txt` directly (absolute paths) for the remaining Bash-made edits — worth remembering for any future `ibook-skills` session.
 
 **This completes every repo in the 130-repo fleet that could be migrated autonomously.** Only the 10 parked git-conflict repos remain, each needing Dan's own resolution before re-dispatch.
+
+## All 10 parked repos resolved and migrated — 2026-12-02
+
+**Dan asked us to attempt resolving the 10 parked git conflicts.** One careful agent per repo, instructed to preserve real content from both sides rather than picking one blindly, never force-push, and stop (not guess) on anything genuinely contradictory. **All 10 resolved successfully — none needed to stop.**
+
+| Repo | Conflict type | Resolution |
+|---|---|---|
+| `atam` | Real content divergence (same MicroSim's metadata edited differently) | Every conflict was unfinished-scaffold-text vs. already-finished content, not a true contradiction — took the finished side throughout. Prior local Zensical-migration commit preserved intact. Left one quarantined stash of now-superseded duplicate work for Dan to review. |
+| `computer-science` | Dangling 2-month `MERGE_HEAD`, 5 files | **Already resolved by Dan himself** before the agent ran — only verification was needed. |
+| `economics-course` | Literal conflict markers already committed into history (not live) | 3 files, all purely additive (a repo-rename URL update, an additive metadata field, additive spell-check dictionary entries) — no contradictions. |
+| `genai-arch-patterns` | Disjoint histories (no common ancestor) — the riskiest case | Proved both histories were the same book via a byte-identical-content check at a shared commit before merging with `--allow-unrelated-histories`. Not a guess. |
+| `personal-finance` | 43 add/add conflicts across 21 MicroSim directories | Re-diagnosis found none were genuinely different sims colliding on a slug — all were duplicate scaffold-vs-cleaned content. Also restored several real files origin's side would have silently deleted while `mkdocs.yml` still linked to them. |
+| `public-health` | Month-old stale `.git/rebase-merge` + orphaned autostash | Safely aborted the stale rebase, then split the recovered WIP: real independent content committed, a superseded draft of 6 MicroSims quarantined in a stash (not discarded) for Dan to review. |
+| `stem-classroom-admin` | Dangling 2-month `MERGE_HEAD`, `book-metrics.json` | A trivial stale schema-URL mismatch from the `claude-skills`→`ibook-skills` rename — no real contradiction. |
+| `token-efficiency` | 30 add/add + content conflicts across README/glossary/book-metrics.json/24 sim metadata.json files | Resolved and merged; prior local Zensical-migration commit preserved. |
+| `us-geography` | Dangling 2-month `MERGE_HEAD`, 7 files | Every hunk decided by checking which side's referenced content actually existed/worked on disk — not a guess. 4 new MicroSims confirmed nav-reachable. |
+| `xapi-course` | Dangling 2-month `MERGE_HEAD`, README.md + book-metrics.json | Same `claude-skills`→`ibook-skills` rename mismatch as `stem-classroom-admin` — no real contradiction. |
+
+**Then Dan asked for the Zensical migration on every repo that didn't already have it** (the 6 that weren't carrying a pre-existing local migration commit from before the conflict): `computer-science`, `economics-course`, `public-health`, `stem-classroom-admin`, `us-geography`, `xapi-course` — all migrated, built, deployed, and verified live using the standard fleet runbook, no new blockers. The other 4 (`atam`, `genai-arch-patterns`, `personal-finance`, `token-efficiency`) already carried their migration commit from before the conflict — those just needed the GitHub Pages `build_type` switch (legacy → workflow) and a deploy, which we did directly. **All 10 are now confirmed live on Zensical** (`generator: zensical-0.1.4` verified on every one).
+
+**The 130-repo fleet rollout is now 100% complete** for every repo that is `dmccreary`-owned and public. What remains excluded by deliberate, standing decisions, not technical blockers: 10 collaborator-owned repos, 6 private repos (no Pages without a paid plan), and 3 repos Dan asked to skip entirely (`mkdocs-template`, `native-american-crime-novels`, `power-generation-and-distribution`).
+
+**Loose ends for Dan to look at when convenient** (none block anything): a leftover stash in `atam` (now-superseded duplicate MicroSim work, safe to drop after a look), a leftover stash in `public-health` (a superseded draft of 6 MicroSims, same deal), and a live-looking Gemini API key found committed in plaintext in `theory-of-knowledge`'s `docs/stories/TODO.md` back in Batch 12 (Dan said he'd handle that one himself).
