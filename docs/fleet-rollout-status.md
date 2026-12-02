@@ -455,12 +455,16 @@ isn't needed for every box on the checklist to be restated per repo.
   mascot images) looks copied unadapted from `dmccreary/robot-faces`.
   Flag with options for the author (finish adapting / exclude / leave),
   don't mechanically add it to nav like a normal orphaned page.
-- **A live-looking API key can be committed in plaintext to a public
-  repo's own scratch/TODO file** — found via normal file reading during
-  a `theory-of-knowledge` migration (a `GEMINI_API_KEY` in
-  `docs/stories/TODO.md`), not a dedicated secret scan. Flag immediately
-  for the author to rotate; never touch, redact, or scrub history
-  yourself without being asked.
+- **An API key can be committed in plaintext to a public repo's own
+  scratch/TODO file** — found via normal file reading during a
+  `theory-of-knowledge` migration (a `GEMINI_API_KEY` in
+  `docs/stories/TODO.md`), not a dedicated secret scan. Flag
+  immediately for the author to check; never touch, redact, or scrub
+  history yourself without being asked. (Confirmed non-issue here —
+  Dan had already rotated this specific key six months before it was
+  found, so it was dead by the time this migration ran. The flag-and-
+  ask response was still the right call: there was no way to know that
+  without asking him.)
 - **Further confirmation (3rd+ instance) that Zensical 0.1.4's `social`
   plugin can correctly honor per-page `social: {cards: false}` and
   generate Cairo auto-card images** (`tour-maps`, after `robot-day` and
@@ -676,7 +680,7 @@ isn't needed for every box on the checklist to be restated per repo.
 | `stone-arch-collective` | ✅ Done, live | Hooks-based social override | 4/4 parity. Fixed a cover-image basename bug; untracked accidentally-committed `.pyc` bytecode. |
 | `superfences` | ✅ Done, live | None pre-existing (clean-baseline reference site, no social previews ever) | 7/7 parity. Removed a dead, never-existed image reference in `license.md`. |
 | `systems-thinking` | ✅ Done, live (with documented gaps) | Hooks-based social override (`custom_dir` already named `theme`) | 358/358 parity. Surfaced 4 new finding classes above (custom_dir naming, dead exclude_docs glob, cross-repo content copy-paste, `.md`-named directory). |
-| `theory-of-knowledge` | ✅ Done, live (with documented gaps) | None pre-existing (social previews never worked here) | 199/199 parity. Fixed a real admonition-image escape-the-prefix bug; added 4 orphaned pages to nav. **Found a live-looking API key committed in plaintext in `docs/stories/TODO.md` — flagged for Dan to rotate.** |
+| `theory-of-knowledge` | ✅ Done, live (with documented gaps) | None pre-existing (social previews never worked here) | 199/199 parity. Fixed a real admonition-image escape-the-prefix bug; added 4 orphaned pages to nav. Found an API key committed in plaintext in `docs/stories/TODO.md`, flagged for Dan — confirmed a non-issue, already rotated 6 months prior. |
 | `thinking-spot-demos` | ✅ Done, live (with documented gap) | Hooks-based social override (og:image/twitter:image only) | 54/54 parity. Enriched a thin override to the full og:/twitter: tag set. Flagged a 46-page orphaned kit section apparently copied unadapted from another repo. |
 | `token-efficiency` | ⚠️ **Blocked — needs your decision** | 30 real add/add + content conflicts across README, glossary, book-metrics.json, and 24 sim metadata.json files | Migration work done and committed locally (`cba549b`), not pushed. Also surfaced 13-of-14 stories missing all illustration assets. |
 | `tour-maps` | ✅ Done, live (with documented gap) | None pre-existing (social plugin active but never wired to a real override) | 18/18 parity. 3rd confirmed instance of Zensical's `social` plugin correctly honoring per-page `cards:false` and Cairo auto-card generation. |
@@ -732,6 +736,6 @@ Also fixed: 104 leading-slash `image:`/`og:image:`/`twitter:image:` frontmatter 
 
 **The 130-repo fleet rollout is now 100% complete** for every repo that is `dmccreary`-owned and public. What remains excluded by deliberate, standing decisions, not technical blockers: 10 collaborator-owned repos, 6 private repos (no Pages without a paid plan), and 3 repos Dan asked to skip entirely (`mkdocs-template`, `native-american-crime-novels`, `power-generation-and-distribution`).
 
-**Loose ends for Dan to look at when convenient**: the leftover stashes in `atam` and `public-health` have been reviewed and dropped (2026-12-02) — both were confirmed superseded duplicate/draft work, nothing lost. The one item still outstanding: a live-looking Gemini API key found committed in plaintext in `theory-of-knowledge`'s `docs/stories/TODO.md` back in Batch 12 — Dan said he'd handle that one himself.
+**Loose ends — all closed out (2026-12-02)**: the leftover stashes in `atam` and `public-health` have been reviewed and dropped, both confirmed superseded duplicate/draft work, nothing lost. The Gemini API key found in `theory-of-knowledge`'s `docs/stories/TODO.md` (Batch 12) was a non-issue — Dan had already rotated it six months before this migration ran.
 
 **New status gap surfaced by this completion**: [readme-zensical-update-status.md](readme-zensical-update-status.md)'s README pass ran *before* the 10 parked repos were resolved and migrated, so those 10 READMEs are now stale (still describing MkDocs-only) even though the repos themselves build with Zensical — see that file for detail.
