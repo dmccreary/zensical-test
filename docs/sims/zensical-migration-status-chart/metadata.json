@@ -2,7 +2,7 @@
   "title": "Zensical Fleet Migration Status",
   "creator": "Dan McCreary",
   "subject": "Migrating from MkDocs to Zensical",
-  "description": "Horizontal bar chart showing the final status of the 130-repo Zensical migration: repos converted with no errors vs. repos with open issues flagged in docs/TODO.md",
+  "description": "Horizontal bar chart showing the final status of the 130-repo Zensical migration: repos converted with no errors, repos with open issues flagged in docs/TODO.md, and repos where the conversion left a real feature broken",
   "date": "2026-12-02",
   "educational": {
     "gradeLevel": [
@@ -23,7 +23,7 @@
     "version": "1.0",
     "canvasDimensions": {
       "width": "responsive",
-      "height": 240
+      "height": 300
     },
     "responsive": true,
     "dependencies": [],

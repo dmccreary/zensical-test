@@ -14,9 +14,31 @@ form — see each row's notes for anything that deviated from the standard
 checklist. A repo with no notable findings just confirms clean; one
 isn't needed for every box on the checklist to be restated per repo.
 
-<iframe src="sims/zensical-migration-status-chart/main.html" height="244px" width="100%" scrolling="no"></iframe>
+<iframe src="sims/zensical-migration-status-chart/main.html" height="304px" width="100%" scrolling="no"></iframe>
 
 [View the chart fullscreen](sims/zensical-migration-status-chart/index.md)
+
+**"Open Issues" vs. "Conversion Failed"**: every repo in both bars migrated
+and deployed successfully — the distinction is what kind of thing got
+flagged. "Open Issues" (40 repos) is a genuine pre-existing content gap
+(missing image, broken cross-reference, dropped third-party plugin) that
+was never fabricated to "fix" — nothing that used to work stopped working.
+"Conversion Failed" (3 repos) is the narrower, more serious case: a
+previously-working feature is now actually broken in production because
+it depended on a `hooks:` entry Zensical doesn't run, with no equivalent —
+confirmed live, not just theoretical:
+
+| Repo | What broke |
+|---|---|
+| `ai-for-ee-research` | Slide viewer's raw-markdown fetch (`plugins/copy_slide_sources.py` copied slide source into the build; Zensical doesn't run `hooks:`). Confirmed 404 live. |
+| `intelligent-textbooks` | Same slide-viewer pattern as above, same root cause. Confirmed 404 live. |
+| `microsims` | 232 legacy `/sims/<name>/` redirect pages (`plugins/legacy_sims_redirects.py`, an `on_post_build` hook) no longer generated — old bookmarks/embeds now 404. |
+
+Each repo's own `docs/TODO.md` has the full writeup and the author's
+options; these need a real decision (keep the old workflow dual-building
+with MkDocs for just that feature, commit the needed files as plain
+tracked content, or find a Zensical-compatible replacement), not a
+mechanical fix.
 
 ## New findings during fleet rollout (not seen in the original 10-repo pilot)
 

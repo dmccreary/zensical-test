@@ -1,5 +1,5 @@
 // Zensical Fleet Migration Status — horizontal bar chart
-// CANVAS_HEIGHT: 240
+// CANVAS_HEIGHT: 300
 
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -7,7 +7,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
   const CATEGORIES = [
     { label: 'Conversion Complete - No Errors', count: 89, color: 'rgba(40,160,90,0.85)', border: 'rgb(25,130,70)' },
-    { label: 'Conversion Complete - Open Issues', count: 43, color: 'rgba(230,150,30,0.85)', border: 'rgb(190,120,15)' },
+    { label: 'Conversion Complete - Open Issues', count: 40, color: 'rgba(230,150,30,0.85)', border: 'rgb(190,120,15)' },
+    { label: 'Conversion Failed', count: 3, color: 'rgba(210,60,60,0.85)', border: 'rgb(170,35,35)' },
   ];
 
   const wrapper = document.createElement('div');
@@ -26,7 +27,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   const chartCanvas = document.createElement('canvas');
   chartCanvas.id = 'statusChart';
-  chartCanvas.style.cssText = 'max-height:160px; display:block; width:100%;';
+  chartCanvas.style.cssText = 'max-height:220px; display:block; width:100%;';
   wrapper.appendChild(chartCanvas);
 
   // Draws each bar's count at the end of the bar. afterDatasetsDraw (not

@@ -1,6 +1,6 @@
 ---
 title: Zensical Fleet Migration Status
-description: Horizontal bar chart showing the final status of the 130-repo Zensical migration -- repos converted with no errors vs. repos with open issues.
+description: Horizontal bar chart showing the final status of the 130-repo Zensical migration -- repos converted with no errors, repos with open issues, and repos where the conversion left a real feature broken.
 image: sims/zensical-migration-status-chart/zensical-migration-status-chart.png
 og:image: sims/zensical-migration-status-chart/zensical-migration-status-chart.png
 twitter:image: sims/zensical-migration-status-chart/zensical-migration-status-chart.png
@@ -11,7 +11,7 @@ quality_score: 0
 
 # Zensical Fleet Migration Status
 
-<iframe src="main.html" height="244px" width="100%" scrolling="no"></iframe>
+<iframe src="main.html" height="304px" width="100%" scrolling="no"></iframe>
 
 [Run the Zensical Fleet Migration Status MicroSim Fullscreen](./main.html){ .md-button .md-button--primary }
 
@@ -19,11 +19,20 @@ quality_score: 0
 
 This chart summarizes the outcome of converting the 132 `dmccreary`-owned
 textbook repositories to also build with [Zensical](https://zensical.org/),
-tracked in [Fleet Rollout Status](../../fleet-rollout-status.md). Every
-repository was converted successfully; the two bars split that result by
-whether the migration surfaced any genuine pre-existing content gap
-(missing images, broken cross-references, dropped third-party plugins,
-etc.) worth flagging in the repo's own `docs/TODO.md`.
+tracked in [Fleet Rollout Status](../../fleet-rollout-status.md):
+
+- **No Errors** — migrated with nothing worth flagging.
+- **Open Issues** — migrated successfully, but surfaced a genuine
+  pre-existing content gap (a missing image, a broken cross-reference, a
+  dropped third-party plugin, etc.) documented in the repo's own
+  `docs/TODO.md` rather than fabricated.
+- **Conversion Failed** — migrated and deployed, but the switch to
+  Zensical left a real, previously-working feature broken in production
+  (not just a missing asset) — for example `ai-for-ee-research` and
+  `intelligent-textbooks`'s slide viewers, which fetch raw slide markdown
+  at runtime via a `hooks:` entry that Zensical doesn't run, and
+  `microsims`'s 232 legacy MicroSim redirect URLs, generated the same
+  way. These need an author decision, not a mechanical fix.
 
 ## How to Use
 
@@ -36,7 +45,7 @@ You can add this MicroSim to any web page by adding this to your HTML:
 
 ```html
 <iframe src="https://dmccreary.github.io/zensical-test/sims/zensical-migration-status-chart/main.html"
-        height="244px"
+        height="304px"
         width="100%"
         scrolling="no"></iframe>
 ```
