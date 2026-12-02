@@ -23,22 +23,35 @@ and deployed successfully — the distinction is what kind of thing got
 flagged. "Open Issues" (40 repos) is a genuine pre-existing content gap
 (missing image, broken cross-reference, dropped third-party plugin) that
 was never fabricated to "fix" — nothing that used to work stopped working.
-"Conversion Failed" (3 repos) is the narrower, more serious case: a
+"Conversion Failed" (2 repos) is the narrower, more serious case: a
 previously-working feature is now actually broken in production because
 it depended on a `hooks:` entry Zensical doesn't run, with no equivalent —
 confirmed live, not just theoretical:
 
 | Repo | What broke |
 |---|---|
-| `ai-for-ee-research` | Slide viewer's raw-markdown fetch (`plugins/copy_slide_sources.py` copied slide source into the build; Zensical doesn't run `hooks:`). Confirmed 404 live. |
-| `intelligent-textbooks` | Same slide-viewer pattern as above, same root cause. Confirmed 404 live. |
+| `intelligent-textbooks` | Slide viewer's raw-markdown fetch (`plugins/copy_slide_sources.py` copied slide source into the build; Zensical doesn't run `hooks:`). Confirmed 404 live. |
 | `microsims` | 232 legacy `/sims/<name>/` redirect pages (`plugins/legacy_sims_redirects.py`, an `on_post_build` hook) no longer generated — old bookmarks/embeds now 404. |
 
-Each repo's own `docs/TODO.md` has the full writeup and the author's
-options; these need a real decision (keep the old workflow dual-building
-with MkDocs for just that feature, commit the needed files as plain
-tracked content, or find a Zensical-compatible replacement), not a
-mechanical fix.
+**`ai-for-ee-research` fixed (2026-12-02)**: the same slide-viewer pattern
+as `intelligent-textbooks` above, but resolved rather than left open.
+Investigation found only its MicroSims deck actually depended on the
+runtime fetch (the Static Overview deck embeds an already-static
+`slides.html` instead, so its own matching 404 was real but harmless —
+nothing live ever requested that URL). Fixed by renaming the deck's
+source from `slides.md` to `slides.txt`: both builders already copy any
+non-`.md` file under `docs/` verbatim, since only `.md` files get
+rendered into pages, so no hook is needed at all. Verified end-to-end
+locally (both builders, a real browser pass through all 28 slides) and
+live in production. `docs/TODO.md` removed from that repo since its one
+tracked item is now resolved, not left as a stale "already fixed" note.
+
+Each remaining repo's own `docs/TODO.md` has the full writeup and the
+author's options; these need a real decision (keep the old workflow
+dual-building with MkDocs for just that feature, commit the needed files
+as plain tracked content, or find a Zensical-compatible replacement), not
+a mechanical fix — though `ai-for-ee-research` shows a mechanical,
+hook-free fix is possible for at least the slide-viewer pattern.
 
 ## New findings during fleet rollout (not seen in the original 10-repo pilot)
 
@@ -532,7 +545,7 @@ mechanical fix.
 | `3d-printing-course` | ✅ Done, live | Full set (hooks, social, watch-bug, exclude_docs) | Fixed invalid YAML (unquoted colon), 2 bad anchor links (unicode dash), 4 leading-`/` paths. Surfaced the `social.cards` local-only quirk above. |
 | `adding-voice-to-your-textbook` | ✅ Done, live | None (simplest repo so far) | Flagged, not fixed: no cover image exists anywhere in the repo. |
 | `agents-course` | ✅ Done, live | Social plugin active, no hooks | Wired an existing-but-unwired `img/cover.png` into frontmatter (flagged as a judgment call). Surfaced the `social.cards` local-only quirk above. |
-| `ai-for-ee-research` | ⚠️ Done, **live regression left open** | Full set + a second hook (slide-source copier) | **Slide decks broken in production** — see findings above. Author chose to leave as-is for now. Otherwise 261/261 parity, 53 image-path fixes, zero fabrication. |
+| `ai-for-ee-research` | ✅ Done, live, **regression fixed 2026-12-02** | Full set + a second hook (slide-source copier) | Slide viewer's raw-markdown fetch was broken in production (see findings above) — fixed by switching the deck's source to a non-`.md` extension, no hook needed. See the dedicated writeup near the top of this page. Otherwise 261/261 parity, 53 image-path fixes, zero fabrication. |
 | `ai-native-schools` | ✅ Done, live | Full set (elaborate hooks, watch-bug, exclude_docs) | Fixed another instance of the `character-sheet.md` dead-link pattern. 255/255 parity, zero other gaps. |
 
 ## Batch 2 (10 repos) — 2026-12-01
