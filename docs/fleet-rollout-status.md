@@ -20,38 +20,30 @@ isn't needed for every box on the checklist to be restated per repo.
 
 **"Open Issues" vs. "Conversion Failed"**: every repo in both bars migrated
 and deployed successfully — the distinction is what kind of thing got
-flagged. "Open Issues" (40 repos) is a genuine pre-existing content gap
+flagged. "Open Issues" (42 repos) is a genuine pre-existing content gap
 (missing image, broken cross-reference, dropped third-party plugin) that
 was never fabricated to "fix" — nothing that used to work stopped working.
-"Conversion Failed" (2 repos) is the narrower, more serious case: a
-previously-working feature is now actually broken in production because
-it depended on a `hooks:` entry Zensical doesn't run, with no equivalent —
-confirmed live, not just theoretical:
+"Conversion Failed" is the narrower, more serious case: a previously-
+working feature actually broken in production because it depended on a
+`hooks:` entry Zensical doesn't run, with no equivalent — confirmed live,
+not just theoretical. **All 3 repos that were ever in this bucket have
+since been fixed (2026-12-02), so it now reads zero:**
 
-| Repo | What broke |
-|---|---|
-| `intelligent-textbooks` | Slide viewer's raw-markdown fetch (`plugins/copy_slide_sources.py` copied slide source into the build; Zensical doesn't run `hooks:`). Confirmed 404 live. |
-| `microsims` | 232 legacy `/sims/<name>/` redirect pages (`plugins/legacy_sims_redirects.py`, an `on_post_build` hook) no longer generated — old bookmarks/embeds now 404. |
+| Repo | What broke | Fix |
+|---|---|---|
+| `ai-for-ee-research` | MicroSims deck's slide viewer — `plugins/copy_slide_sources.py` copied slide source into the build; Zensical doesn't run `hooks:`. Confirmed 404 live. (Its Static Overview deck's matching 404 was real but harmless — nothing live ever requested that URL, since that deck embeds an already-static `slides.html` instead.) | Renamed the deck's source `slides.md` → `slides.txt`. Both builders copy any non-`.md` file under `docs/` verbatim, since only `.md` gets rendered into pages — no hook needed. `docs/TODO.md` removed (its one tracked item was the whole file). |
+| `intelligent-textbooks` | Same slide-viewer pattern, across all 5 of its decks. Confirmed 404 live. | Each deck's `index.md` doubles as both its rendered page and the viewer's fetch target (unlike `ai-for-ee-research`'s dedicated `slides.md`), so a plain rename wasn't an option. Committed a `slides.txt` mirror of each deck's `index.md` instead, and pointed all 5 `?input=` links at the mirror. One real tradeoff: the mirror isn't auto-synced — editing a deck's content means re-copying `index.md` over its `slides.txt` before publishing. |
+| `microsims` | 232 legacy `/sims/<name>/` redirect pages (`plugins/legacy_sims_redirects.py`, an `on_post_build` hook) no longer generated — old bookmarks/iframe embeds 404'd. | Ran the hook one last time under `mkdocs build` to generate its 232 pages as ground truth, then froze that exact output as 232 committed static files under `docs/sims/<name>/...` instead of generating them at build time. Verified byte-for-byte identical to a fresh no-hook build under both builders, and live in a real browser (both redirect variants, with query-string/`#fragment` preservation). Same tradeoff as above: a future MicroSim move to `microsims-old/` needs the hook's logic (restorable from git history) re-run once more. |
 
-**`ai-for-ee-research` fixed (2026-12-02)**: the same slide-viewer pattern
-as `intelligent-textbooks` above, but resolved rather than left open.
-Investigation found only its MicroSims deck actually depended on the
-runtime fetch (the Static Overview deck embeds an already-static
-`slides.html` instead, so its own matching 404 was real but harmless —
-nothing live ever requested that URL). Fixed by renaming the deck's
-source from `slides.md` to `slides.txt`: both builders already copy any
-non-`.md` file under `docs/` verbatim, since only `.md` files get
-rendered into pages, so no hook is needed at all. Verified end-to-end
-locally (both builders, a real browser pass through all 28 slides) and
-live in production. `docs/TODO.md` removed from that repo since its one
-tracked item is now resolved, not left as a stale "already fixed" note.
-
-Each remaining repo's own `docs/TODO.md` has the full writeup and the
-author's options; these need a real decision (keep the old workflow
-dual-building with MkDocs for just that feature, commit the needed files
-as plain tracked content, or find a Zensical-compatible replacement), not
-a mechanical fix — though `ai-for-ee-research` shows a mechanical,
-hook-free fix is possible for at least the slide-viewer pattern.
+All three were verified end-to-end before being marked fixed: locally
+with both builders, and live in production with a real browser pass (not
+just an HTTP status check). `intelligent-textbooks` and `microsims` each
+still have *other*, unrelated pre-existing content gaps documented in
+their own `docs/TODO.md` (missing images, orphaned pages, pre-existing
+`--strict` warnings), which is why they moved to "Open Issues" rather
+than "No Errors" once their actual regression was fixed — only
+`ai-for-ee-research` had nothing else left to track, so its `docs/TODO.md`
+was removed entirely.
 
 ## New findings during fleet rollout (not seen in the original 10-repo pilot)
 

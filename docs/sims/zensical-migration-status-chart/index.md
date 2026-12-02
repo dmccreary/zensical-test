@@ -28,13 +28,16 @@ tracked in [Fleet Rollout Status](../../fleet-rollout-status.md):
   `docs/TODO.md` rather than fabricated.
 - **Conversion Failed** — migrated and deployed, but the switch to
   Zensical left a real, previously-working feature broken in production
-  (not just a missing asset) — for example `intelligent-textbooks`'s
-  slide viewer, which fetches raw slide markdown at runtime via a
-  `hooks:` entry that Zensical doesn't run, and `microsims`'s 232 legacy
-  MicroSim redirect URLs, generated the same way. These need an author
-  decision, not a mechanical fix. (`ai-for-ee-research` had the same
-  slide-viewer pattern and has since been fixed — see
-  [Fleet Rollout Status](../../fleet-rollout-status.md).)
+  (not just a missing asset), typically because it depended on a
+  `hooks:` entry that Zensical doesn't run. Currently **zero** repos are
+  in this bucket: all 3 that ever were (`ai-for-ee-research` and
+  `intelligent-textbooks`'s slide viewers, and `microsims`'s 232 legacy
+  MicroSim redirect URLs) have since been fixed with a hook-free,
+  committed-static-file replacement — see
+  [Fleet Rollout Status](../../fleet-rollout-status.md) for each
+  writeup. The two that also had other, unrelated pre-existing content
+  gaps moved to "Open Issues" rather than "No Errors" once their actual
+  regression was fixed.
 
 ## How to Use
 

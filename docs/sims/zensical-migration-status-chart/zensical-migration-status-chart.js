@@ -7,8 +7,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
   const CATEGORIES = [
     { label: 'Conversion Complete - No Errors', count: 90, color: 'rgba(40,160,90,0.85)', border: 'rgb(25,130,70)' },
-    { label: 'Conversion Complete - Open Issues', count: 40, color: 'rgba(230,150,30,0.85)', border: 'rgb(190,120,15)' },
-    { label: 'Conversion Failed', count: 2, color: 'rgba(210,60,60,0.85)', border: 'rgb(170,35,35)' },
+    { label: 'Conversion Complete - Open Issues', count: 42, color: 'rgba(230,150,30,0.85)', border: 'rgb(190,120,15)' },
+    { label: 'Conversion Failed', count: 0, color: 'rgba(210,60,60,0.85)', border: 'rgb(170,35,35)' },
   ];
 
   const wrapper = document.createElement('div');
