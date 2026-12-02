@@ -423,6 +423,57 @@ isn't needed for every box on the checklist to be restated per repo.
   builders — unrelated to Zensical, but surfaced during a migration audit
   (`signal-processing`). Worth a quick structural check of `mkdocs.yml`
   alongside the usual frontmatter/image audits.
+- **`theme.custom_dir` can already be set to a name other than
+  `overrides`** (`systems-thinking` used `theme`) — add the social-preview
+  override into whatever directory is already configured, don't assume
+  the name or introduce a second override directory.
+- **An `exclude_docs` glob can be wrong-prefixed (e.g. starting with
+  `docs/`) and silently never match anything**, even though it looks like
+  it's doing its job — `systems-thinking`'s pre-existing entry for
+  `mascot-test.md` had been a no-op the whole time, publishing a page the
+  author believed was excluded. Verify a glob actually excludes something
+  (check the built `site/` output) rather than trusting it from the config
+  alone.
+- **Content, including iframe URLs, can be copy-pasted wholesale from a
+  different, unrelated repo** — confirmed twice: `systems-thinking`'s
+  `sims/leverage-iceberg/index.md` was copied from `ethics-course`
+  (wrong chapter reference, iframe pointing at
+  `dmccreary.github.io/ethics-course/...`), and
+  `u-of-mn-senior-projects`' `glossary.md` contains digital-electronics
+  terms (Adder, ALU, D Flip-Flop) mismatched to an "intelligent textbook"
+  glossary. Fix/flag as a real pre-existing content bug, never fabricate
+  a correction.
+- **A directory can be literally named with a trailing `.md`** (e.g.
+  `er-overuse.md/`) — don't "fix" a nav path that looks like a doubled
+  extension without first checking whether the directory name itself
+  contains `.md`; one Batch 12 agent reverted its own incorrect first fix
+  after catching this (`systems-thinking`).
+- **A large content section can be an unadapted copy from a different
+  repo, complete with dead cross-references to that other repo's own
+  content** — `thinking-spot-demos`' 46-page `docs/kits/sw-gc9b72/` kit
+  (131 dead links to `../../oled/`, `../../smartwatch/`, missing shared
+  mascot images) looks copied unadapted from `dmccreary/robot-faces`.
+  Flag with options for the author (finish adapting / exclude / leave),
+  don't mechanically add it to nav like a normal orphaned page.
+- **A live-looking API key can be committed in plaintext to a public
+  repo's own scratch/TODO file** — found via normal file reading during
+  a `theory-of-knowledge` migration (a `GEMINI_API_KEY` in
+  `docs/stories/TODO.md`), not a dedicated secret scan. Flag immediately
+  for the author to rotate; never touch, redact, or scrub history
+  yourself without being asked.
+- **Further confirmation (3rd+ instance) that Zensical 0.1.4's `social`
+  plugin can correctly honor per-page `social: {cards: false}` and
+  generate Cairo auto-card images** (`tour-maps`, after `robot-day` and
+  `token-efficiency`) — the "doesn't honor per-page cards:false" /
+  "Cairo generation not implemented" notes in this project's own
+  `AGENTS.md` increasingly look outdated for current Zensical versions,
+  though still not broadly confirmed enough to rewrite that doc.
+- **An entire set of stories can be missing their illustration assets
+  entirely** — `token-efficiency` had 13 of 14 stories referencing
+  `cover.png`/`panel-*.png` files that were never generated (the lone
+  exception, `red-panda-chatbot`, was fully illustrated) — a real,
+  pre-existing content-pipeline gap, flagged in `docs/TODO.md`, not
+  fabricated.
 
 ## Batch 1 (5 repos) — 2026-12-01
 
@@ -594,3 +645,20 @@ isn't needed for every box on the checklist to be restated per repo.
 | `statistics-course` | ✅ Done, live (with documented gap) | Cross-repo editable pip install pointing at `economics-course` | 325/325 parity. 6th confirmed instance of that cluster. Caught a real live regression via post-deploy spot-check (iframe + 7 admonition images double-compensated) and shipped a second fix commit. |
 | `stem-classroom-admin` | ⚠️ **Blocked — needs your decision** | Dangling two-month-old `MERGE_HEAD`, live AA conflict in `book-metrics.json` | Nothing touched — same signature as `atam`/`computer-science`/`ethics-course`/`economics-course`. |
 | `power-generation-and-distribution` | ⏸️ Skipped (Dan's explicit request, mid-dispatch) | — | Agent was stopped before making any changes — confirmed clean working tree, no stash, no unpushed commits. |
+
+## Batch 12 (10 repos) — 2026-12-01
+
+**9 live, 1 newly blocked.**
+
+| Repo | Status | Blockers | Notes |
+|---|---|---|---|
+| `stem-robots` | ✅ Done, live | None pre-existing (social plugin inactive, no working cover ever) | 330/330 parity. First-ever cover image created; fixed 85 leading-slash `image:` bugs and 2 wrong filenames; did a real visual browser pass of the live site. |
+| `stone-arch-collective` | ✅ Done, live | Hooks-based social override | 4/4 parity. Fixed a cover-image basename bug; untracked accidentally-committed `.pyc` bytecode. |
+| `superfences` | ✅ Done, live | None pre-existing (clean-baseline reference site, no social previews ever) | 7/7 parity. Removed a dead, never-existed image reference in `license.md`. |
+| `systems-thinking` | ✅ Done, live (with documented gaps) | Hooks-based social override (`custom_dir` already named `theme`) | 358/358 parity. Surfaced 4 new finding classes above (custom_dir naming, dead exclude_docs glob, cross-repo content copy-paste, `.md`-named directory). |
+| `theory-of-knowledge` | ✅ Done, live (with documented gaps) | None pre-existing (social previews never worked here) | 199/199 parity. Fixed a real admonition-image escape-the-prefix bug; added 4 orphaned pages to nav. **Found a live-looking API key committed in plaintext in `docs/stories/TODO.md` — flagged for Dan to rotate.** |
+| `thinking-spot-demos` | ✅ Done, live (with documented gap) | Hooks-based social override (og:image/twitter:image only) | 54/54 parity. Enriched a thin override to the full og:/twitter: tag set. Flagged a 46-page orphaned kit section apparently copied unadapted from another repo. |
+| `token-efficiency` | ⚠️ **Blocked — needs your decision** | 30 real add/add + content conflicts across README, glossary, book-metrics.json, and 24 sim metadata.json files | Migration work done and committed locally (`cba549b`), not pushed. Also surfaced 13-of-14 stories missing all illustration assets. |
+| `tour-maps` | ✅ Done, live (with documented gap) | None pre-existing (social plugin active but never wired to a real override) | 18/18 parity. 3rd confirmed instance of Zensical's `social` plugin correctly honoring per-page `cards:false` and Cairo auto-card generation. |
+| `tracking-ai-course` | ✅ Done, live (with documented gap) | Hooks-based social override, git submodule (`docs/sims/shared`) | 160/160 parity. Fixed stale nav paths, a typo'd anchor, and a real double-compensated iframe path; submodule-owned pages flagged out of scope. |
+| `u-of-mn-senior-projects` | ✅ Done, live (with documented gap) | None pre-existing (clean-baseline case) | 11/11 parity. Fixed a doubled-slash README link. Flagged a glossary whose content is mismatched to a different book entirely. |
