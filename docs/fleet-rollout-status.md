@@ -474,6 +474,26 @@ isn't needed for every box on the checklist to be restated per repo.
   exception, `red-panda-chatbot`, was fully illustrated) — a real,
   pre-existing content-pipeline gap, flagged in `docs/TODO.md`, not
   fabricated.
+- **Invalid YAML frontmatter (e.g. an unquoted colon in `title:`/
+  `description:`) can silently hide a page's real frontmatter from
+  every audit, not just fail a build.** MkDocs tolerates it; Zensical
+  hard-rejects it. `us-history` had 3 pages (including 2 MicroSims)
+  whose `image:`/`social:` frontmatter was invisible to a naive scan
+  until the YAML itself was fixed — re-validate with real
+  `yaml.safe_load` parsing, never grep, and re-run the `image:`/
+  `social:cards` audit *after* fixing any invalid-YAML pages, not
+  before.
+- **The Zensical `../`-over-compensation bug extends beyond
+  admonition-nested images to plain raw `<img>` tags on any flat
+  page** — `us-government` had two flat pages with raw `<img>` tags
+  outside any admonition block hitting the same over-compensation.
+  Don't scope the fix search to admonitions only; check every raw
+  `<img>` tag on every non-`index.md` page.
+- Further confirmation that `glightbox` can work natively under
+  Zensical 0.1.4 rather than being silently dropped (`us-government`)
+  — alongside the `social` plugin findings above, several "third-party
+  plugin silently dropped" worries from earlier in the rollout may be
+  version-specific and worth re-checking rather than assumed.
 
 ## Batch 1 (5 repos) — 2026-12-01
 
@@ -662,3 +682,19 @@ isn't needed for every box on the checklist to be restated per repo.
 | `tour-maps` | ✅ Done, live (with documented gap) | None pre-existing (social plugin active but never wired to a real override) | 18/18 parity. 3rd confirmed instance of Zensical's `social` plugin correctly honoring per-page `cards:false` and Cairo auto-card generation. |
 | `tracking-ai-course` | ✅ Done, live (with documented gap) | Hooks-based social override, git submodule (`docs/sims/shared`) | 160/160 parity. Fixed stale nav paths, a typo'd anchor, and a real double-compensated iframe path; submodule-owned pages flagged out of scope. |
 | `u-of-mn-senior-projects` | ✅ Done, live (with documented gap) | None pre-existing (clean-baseline case) | 11/11 parity. Fixed a doubled-slash README link. Flagged a glossary whose content is mismatched to a different book entirely. |
+
+## Batch 13 (7 repos) — 2026-12-02 — **final batch**
+
+**5 live, 2 newly blocked. This completes the non-parked portion of the 130-repo fleet rollout.**
+
+| Repo | Status | Blockers | Notes |
+|---|---|---|---|
+| `unicorns` | ✅ Done, live (with documented gap) | Same-repo `setup.py` plugin whose editable install actually resolved to `economics-course`'s copy | 175/175 parity. Fixed a real admonition-image escape-the-prefix bug (7 images) and 51 leading-slash `image:` bugs; added 3 orphaned pages + a missing nav index page. |
+| `us-geography` | ⚠️ **Blocked — needs your decision** | Live, unresolved merge conflict (dangling 2-month-old `MERGE_HEAD`), 7 files with real `<<<<<<<` markers | Nothing touched — same signature as `atam`/`computer-science`/`ethics-course`/`economics-course`/`stem-classroom-admin`/`public-health`. |
+| `us-government` | ✅ Done, live (with documented gaps) | Regex-post-processing hook variant of the social override | 108/108 parity. Extended the `../`-over-compensation finding to plain raw `<img>` tags outside admonitions; fixed 11 stale cross-reference links from an unpropagated sim rename; confirmed `glightbox` works natively here. |
+| `us-history` | ✅ Done, live (with documented gap) | Hooks-based social override | 163/163 parity. Fixed 3 invalid-YAML-frontmatter pages that were hiding their own `image:`/`social:` keys from every audit; fixed a real admonition-image escape bug; excluded a leaking `sims/TODO/` directory. |
+| `wake-word-detection` | ✅ Done, live | Hooks-based social override | 22/22 parity. Added 2 orphaned metrics pages to nav; zero pre-existing bugs otherwise. |
+| `world-history` | ✅ Done, live | None pre-existing (clean-baseline, very early-stage book) | 8/8 parity. No cover image ever existed — flagged, not fabricated. |
+| `xapi-course` | ⚠️ **Blocked — needs your decision** | Live, unresolved merge conflict (dangling 2-month-old `MERGE_HEAD`), conflicts in `README.md` and `book-metrics.json` | Nothing touched — same recurring signature, 2nd instance this batch. |
+
+**Fleet rollout status after Batch 13**: 122 repos done and live (1 pilot `zensical-test` + 10-repo pilot + 111 from batches 1-13), 10 repos parked on real git problems needing Dan's own resolution (`atam`, `computer-science`, `economics-course`, `genai-arch-patterns`, `personal-finance`, `public-health`, `stem-classroom-admin`, `token-efficiency`, `us-geography`, `xapi-course`), 1 skipped (`power-generation-and-distribution`, Dan's explicit request), 2 skipped entirely per Dan's instruction (`mkdocs-template`, `native-american-crime-novels`), 10 excluded as collaborator-owned repos, 6 excluded as private, and `ibook-skills` still pending its own special-cased handling (auto-commit marker file, not a generic subagent). **Every repo that could be migrated autonomously has now been migrated.** The 10 parked repos each need Dan to resolve a real git conflict himself before a re-dispatched agent can finish their migration.
