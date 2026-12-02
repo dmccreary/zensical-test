@@ -64,3 +64,24 @@ already correct):
 
 No repo hit a push conflict or needed anything beyond a clean rebase check;
 nothing was force-pushed.
+
+## Now-stale: the 10 repos parked at the time of this pass
+
+This pass explicitly left alone the 10 repos then parked on real git
+conflicts (`atam`, `computer-science`, `economics-course`,
+`genai-arch-patterns`, `personal-finance`, `public-health`,
+`stem-classroom-admin`, `token-efficiency`, `us-geography`,
+`xapi-course`) because their README content was "accurate for their
+actual (unmigrated) state" at the time. **All 10 have since been
+resolved and migrated to Zensical** (2026-12-02, see
+[fleet-rollout-status.md](fleet-rollout-status.md)) — their READMEs
+now describe MkDocs only, which no longer matches reality, the same
+gap this pass fixed for the other 118 repos. Not yet done; needs a
+follow-up pass applying the same edit patterns to these 10.
+
+`ibook-skills` is a separate case: its own migration did touch
+`README.md` (replacing the stale `mkdocs gh-deploy` deploy section),
+but was not re-checked against the full set of patterns this pass
+applied (badge, "also builds with Zensical" prose, `pip install
+zensical`, acknowledgements line) — worth a quick comparison before
+assuming it's fully consistent with the other 118+10.
