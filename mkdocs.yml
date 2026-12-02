@@ -45,7 +45,10 @@ nav:
     - List of MicroSims: sims/index.md
     - Bouncing Ball: sims/bouncing-ball/index.md
     - History of Documentation and Publishing Tools: sims/publishing-tools-timeline/index.md
+    - Zensical Fleet Migration Status: sims/zensical-migration-status-chart/index.md
     - ZRX Parallel Build Pipeline: sims/zrx-parallel-build-pipeline/index.md
+
+
   
   - References: references.md
   - Glossary: glossary.md

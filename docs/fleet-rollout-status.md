@@ -14,6 +14,10 @@ form — see each row's notes for anything that deviated from the standard
 checklist. A repo with no notable findings just confirms clean; one
 isn't needed for every box on the checklist to be restated per repo.
 
+<iframe src="sims/zensical-migration-status-chart/main.html" height="244px" width="100%" scrolling="no"></iframe>
+
+[View the chart fullscreen](sims/zensical-migration-status-chart/index.md)
+
 ## New findings during fleet rollout (not seen in the original 10-repo pilot)
 
 - **A second `hooks:` pattern that can't run under Zensical at all:**
