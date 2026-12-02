@@ -345,6 +345,48 @@ isn't needed for every box on the checklist to be restated per repo.
   correctly left every conflicting file untouched and the migration
   committed locally, not pushed. **Needs the author's own decision on
   which version of each of the 21 sims to keep.**
+- **A dangling, long-stale `.git/rebase-merge` directory can block a
+  repo even without live `UU`/`AA` markers.** `public-health` had a
+  month-old never-finished rebase (orphaned autostash included), plus
+  uncommitted work that appears to duplicate content already pushed
+  upstream. The subagent's stash attempt surfaced git's own "there is
+  already a rebase-merge directory" error — it immediately popped the
+  stash back to the exact starting state and stopped, touching nothing.
+  **Needs the author's own untangling** — check what the orphaned
+  autostash holds before `git rebase --abort`, and whether the
+  uncommitted work is redundant or a real unmerged edit.
+- **A new image-rewrite bug class, distinct from the iframe-rewrite
+  gotcha**: Zensical adds an extra `../` specifically for images nested
+  inside admonition blocks (e.g. `!!! mascot-neutral`) on a flat source
+  page, doubling up with the author's own path and escaping the repo
+  prefix entirely. Found via a minimal repro isolating admonition-nested
+  images from plain body images (`raspberry-pi-stem`, 14 occurrences);
+  confirmed broken via real `urljoin` resolution, not just a visual
+  guess.
+- **`page.is_homepage` is not reliable across both builders for
+  homepage-vs-other `og:type` logic.** `robot-arm`'s original hook used
+  it to distinguish `website` from `article`; under Zensical it silently
+  mistagged the homepage. `page.canonical_url == config.site_url` worked
+  correctly on both. Worth using this comparison instead in any override
+  that needs to detect the homepage specifically.
+- **Divergent commit graphs can still have byte-identical file trees**
+  (from an earlier, unrelated history rewrite) — `git diff --stat`
+  between the two tips showed empty despite "ahead 83, behind 78".
+  `prompt-class` resolved this with a real 3-way `git merge` rather than
+  `rebase` (which kept hitting an ancient dead tail), after confirming
+  file-by-file that every point of divergence was provably identical
+  content — ends in a normal commit on `main`, no force-push, no history
+  rewrite. Don't assume a large ahead/behind count means a real conflict
+  without checking the actual diff first.
+- **Some hook-based social-preview logic reads real image pixel
+  dimensions into `og:image:width`/`height`** — `prompt-class`'s old
+  hook did this; a static Jinja override can't replicate it. Flagged as
+  a minor, cosmetic-only drop (OG consumers don't require these fields)
+  rather than chased.
+- **A large "referenced-but-never-built" MicroSim gap can be as big as
+  36 of 40** (`psychology`) — same class as `control-systems`'s 86-of-90
+  gap, now confirmed twice at this scale. Worth treating as a recurring,
+  not isolated, content-pipeline issue across the fleet.
 
 ## Batch 1 (5 repos) — 2026-12-01
 
@@ -481,4 +523,21 @@ isn't needed for every box on the checklist to be restated per repo.
 | `organizational-analytics` | ✅ Done, live (with documented gap) | Cross-repo editable pip install pointing at `economics-course` | 237/237 parity. Fourth confirmed instance of that cluster (see finding above). Correctly avoided the standard `exclude_docs` broadening since this repo genuinely nav-links scratch-named real content (the `digital-citizenship` gotcha, confirmed again). |
 | `p5-textbook` | ✅ Done, live (with documented gaps) | Hooks-based social override | 256/256 parity. Fixed a missing-path-prefix image bug; another `glightbox` instance flagged. |
 | `personal-finance` | ⚠️ **Blocked — needs your decision** | 43 add/add conflicts across 21 MicroSim directories (two generator runs, same slugs) | Migration done, committed locally (`2ef4443`), not pushed. See the multi-directory-conflict finding above. |
+
+## Batch 10 (10 repos) — 2026-12-02
+
+**9 live, 1 blocked.** Mid-batch, 9 of 10 agents hit a session usage-limit rate-limit and were resumed via SendMessage once it reset — all finished cleanly from where they stopped, no lost work.
+
+| Repo | Status | Blockers | Notes |
+|---|---|---|---|
+| `pre-calc` | ✅ Done, live | Cross-repo editable pip install pointing at `economics-course` | 150/150 parity, zero gaps otherwise. 5th confirmed instance of that cluster. |
+| `prompt-class` | ✅ Done, live (with documented gap) | Hooks-based social override | 99/99 parity. Resolved a divergent-but-identical git history via real merge (see finding above); fixed a real production-breaking iframe double-compensation bug. |
+| `prostate-research-analysis` | ✅ Done, live | None pre-existing (no frontmatter anywhere before this) | 40/40 parity. First cover image this repo ever had; 5 orphaned pages added to nav. |
+| `psychology` | ✅ Done, live (with documented gap) | Hooks-based social override | 47/47 parity. Surfaced the 36-of-40-missing-MicroSims finding above — same scale as `control-systems`. |
+| `public-health` | ⚠️ **Blocked — needs your decision** | Dangling month-old `.git/rebase-merge`, orphaned autostash, possibly-duplicate uncommitted work | Nothing touched — the subagent's stash attempt surfaced the dangling rebase, popped back to the exact starting state, and stopped. See finding above. |
+| `quantum-computing` | ✅ Done, live | Hooks-based social override | 208/208 parity. Caught and correctly left in 3 poster-verification pages that looked scratch-named but are genuine nav-linked content (the `digital-citizenship` gotcha, confirmed again). |
+| `raspberry-pi-stem` | ✅ Done, live | Hooks-based social override | 353/353 parity. Surfaced the new admonition-image double-`../` bug class above. |
+| `reading-for-kindergarten` | ✅ Done, live | Custom `setup.py`-registered plugin | 89/89 parity. Cover `.jpg`→`.png`, untracked an accidentally-committed `.cache/` dir. |
+| `right-database` | ✅ Done, live | Hooks-based social override | 83/83 parity. Added 5 fully-built MicroSim pages to nav; untracked a 15MB accidentally-committed `.cache/` dir. |
+| `robot-arm` | ✅ Done, live | Hooks-based social override | 234/234 parity, unusually clean (zero missing images across all content types). Surfaced the `page.is_homepage` finding above. |
 | `power-generation-and-distribution` | ⏸️ Skipped (Dan's explicit request, mid-dispatch) | — | Agent was stopped before making any changes — confirmed clean working tree, no stash, no unpushed commits. |
