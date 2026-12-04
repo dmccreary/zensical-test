@@ -770,3 +770,47 @@ Also fixed: 104 leading-slash `image:`/`og:image:`/`twitter:image:` frontmatter 
 **Loose ends — all closed out (2026-12-02)**: the leftover stashes in `atam` and `public-health` have been reviewed and dropped, both confirmed superseded duplicate/draft work, nothing lost. The Gemini API key found in `theory-of-knowledge`'s `docs/stories/TODO.md` (Batch 12) was a non-issue — Dan had already rotated it six months before this migration ran.
 
 **New status gap surfaced by this completion**: [readme-zensical-update-status.md](readme-zensical-update-status.md)'s README pass ran *before* the 10 parked repos were resolved and migrated, so those 10 READMEs are now stale (still describing MkDocs-only) even though the repos themselves build with Zensical — see that file for detail.
+
+## Build error cleanup, pass 1 — 2026-12-04
+
+Ran `mkdocs build --strict` on 40 repos whose `docs/TODO.md` mentions
+Zensical. 23 failed. This pass fixed only broken links with an unambiguous
+correct target. **The changes are in each repo's working tree, not yet
+committed, pushed, or deployed.**
+
+| Repo | Strict warnings before → after | What was fixed |
+|---|---|---|
+| `automating-instructional-design` | 2 → 0 | Wrote the missing `spec-clarity-analyzer` lesson page; removed its `docs/TODO.md` |
+| `ethics-course` | 1 → 0 | Fenced a prompt template that was rendering as a broken image |
+| `tracking-ai-course` | 10 → 0 | Causal loop diagram links (broken on the live site) |
+| `us-geography` | 1 → 0 | Pointed at the animation tester published by `reading-for-kindergarten` |
+| `fft-benchmarking` | 21 → 0 (`mkdocs` env) | Links leaving `docs/` now go to GitHub |
+| `systems-thinking` | 21 → 13 | Images and pages that existed at a different path |
+| `geometry-course` | 7 → 3 | FAQ links to a sim that never existed |
+| `intelligent-textbooks` | 11 → 7 | Copied 3 slide images from `tracking-ai-course`; fixed the graph viewer link |
+| `computer-science` | 15 → 14 | Added the license badge |
+| `intro-to-physics-course` | 9 → 8 | Wrong image extension |
+| `microsims` | 127 → 125 | Two filename typos |
+
+**18 repos still fail:**
+
+- **Images that were never generated** are most of what is left, mainly story
+  art in `food-science`, `token-efficiency`, `learning-sciences`,
+  `theory-of-knowledge`, `computer-science`, `statistics-course`, and
+  `infographics`.
+- **`ibook-skills` (202 warnings):** the FAQ and diagram reports still link to
+  the old 13-chapter layout. Old and new chapters do not map one-to-one, so
+  regenerating those pages is safer than rewriting the links.
+- **`thinking-spot-demos` (140):** the copied `kits/sw-gc9b72/` section needs
+  the author's decision (finish adapting, exclude, or leave).
+- **`signal-processing`:** the `zensical` env lacks the `exclude` plugin.
+  Under the `mkdocs` env it still reports missing images.
+- **Also still open:** `control-systems`, `geometry-course`, `graph-lms`,
+  `intelligent-textbooks`, `intro-to-physics-course`, `microsims` (mostly
+  legacy `*-old/` folders), and `systems-thinking`.
+
+**Correction to an earlier finding:** the `tracking-ai-course` migration note
+called its `mkdocs build --strict` warnings false positives. They were real:
+on a non-`index.md` page, Zensical rewrote `../../sims/...` links (with a
+query string) to `../../../sims/...`, which 404s on the live site. A scan of
+the local repos for the same pattern found no other cases.
