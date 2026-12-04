@@ -77,6 +77,29 @@ excluded file as broken.)
 `redirects`, `mkdocstrings`, `markdown-exec`, `meta`, `autorefs`,
 `awesome-nav`, `literate-nav`, `section-index`, `table-reader`.
 
+**Lightbox (`glightbox`) needs no config change, but it isn't identical.**
+Zensical reads your existing `plugins:` entry and maps it to its own
+built-in extension. Keep these differences in mind:
+
+- **Settings that work:** `enabled`, `auto`, `manual`, `auto_themed`,
+  `auto_caption`, `caption_position`, `skip_classes`, `width`, and `height`.
+
+- **Settings silently ignored:** `touchNavigation`, `loop`, `effect`,
+  `slide_effect`, `zoomable`, `draggable`, `background`, and `shadow`. Keep
+  them while you still build with MkDocs.
+
+- **Per-image control:** add `{ .off-glb }` after an image to keep it out of
+  the lightbox. With `manual: true`, only images marked `{ .on-glb }` open
+  in it.
+
+- **No offline use:** Zensical's script loads the GLightbox JavaScript and
+  CSS from `unpkg.com`, so the lightbox won't work offline or on a network
+  that blocks that CDN.
+
+See the
+[Zensical plugin compatibility page](https://zensical.org/docs/compatibility/mkdocs/plugins/)
+for the current list.
+
 **Plugins still "in progress"** (no equivalent yet): `social` (the
 Cairo-based auto-generated social-card *images* — Step 6 covers the
 per-page `og:image`/`twitter:image` *tags*, which is a separate,
@@ -353,6 +376,7 @@ affected. When the transition ends and MkDocs is no longer installed, delete
 | `social` plugin (auto-generated card *images*) not implemented | No Cairo-composited social card for pages without their own `image:` | Give every page its own `image:` frontmatter (Step 6 covers the resulting meta tags) |
 | `hooks:` unsupported | Any Python post-build logic silently never runs | Move markup-injecting logic to a `theme.custom_dir` template override (Step 6) |
 | `gh-deploy` has no equivalent | `Error: No such command 'gh-deploy'` | GitHub Actions + Pages-from-Actions workflow (Step 7) |
+| Lightbox loads from `unpkg.com` | Image lightbox doesn't work offline or where the CDN is blocked | None tested in this repo (Step 3) |
 
 **Fixed, no longer gaps:** `exclude_docs:` was silently ignored as of 0.0.61
 — fixed as of 0.1.4 (confirmed in this repo). Self-referencing `watch:`
